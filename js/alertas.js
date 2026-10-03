@@ -18,8 +18,8 @@ function renderAlertas() {
             '<div style="font-size:14px;font-weight:500">' + escapeHtml(t.hora) + 'hs — ' + escapeHtml(nombre) + '</div>' +
             '<div style="font-size:12px;color:var(--text2)">' + escapeHtml(t.motivo || 'Sin motivo') + ' · ' + (t.confirmado ? '<span style="color:var(--green-dark)">✓ Confirmado</span>' : 'Sin confirmar') + '</div>' +
             '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">' +
-            (!t.confirmado ? '<button class="btn" style="font-size:12px;padding:6px 10px;background:var(--green-light);color:var(--green-dark);border-color:var(--green)" onclick="marcarConfirmado(' + t.id + ')">✓ Confirmó</button>' : '') +
-            '<button class="btn btn-red" style="font-size:12px;padding:6px 10px" onclick="marcarAusente(' + t.id + ')">🚫 No asistió</button>' +
+            (!t.confirmado ? '<button class="btn" onclick="marcarConfirmado(' + t.id + ')">Confirmó</button>' : '') +
+            '<button class="btn btn-red" onclick="marcarAusente(' + t.id + ')">No asistió</button>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -33,6 +33,7 @@ function renderAlertas() {
         const nombre = pac ? pac.nombre : 'Paciente';
         const linkRecordatorio = linkWhatsAppTurno(t, 'recordatorio');
         const linkConfirmar = linkWhatsAppTurno(t, 'confirmar');
+        const linkEmail = linkEmailTurno(t);
         
         return '<div class="card">' +
           '<div class="card-row" style="margin-bottom:8px">' +
@@ -42,10 +43,11 @@ function renderAlertas() {
             '</div>' +
           '</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
-            '<a class="btn-wa btn-wa-orange" href="' + linkRecordatorio + '" target="_blank">' + waIcon + ' Recordatorio</a>' +
-            '<a class="btn-wa" href="' + linkConfirmar + '" target="_blank">✅ Confirmar</a>' +
-            '<button class="btn" style="font-size:12px;padding:6px 10px;background:var(--green-light);color:var(--green-dark);border-color:var(--green)" onclick="marcarConfirmado(' + t.id + ')">✓ Confirmó</button>' +
-            '<button class="btn btn-red" style="font-size:12px;padding:6px 10px" onclick="marcarCancelado(' + t.id + ')">✕ Canceló</button>' +
+            '<a class="btn-wa btn-wa-orange" href="' + linkRecordatorio + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>' +
+            (linkEmail ? '<a class="btn-email" href="' + escapeHtml(linkEmail) + '" target="_blank" rel="noopener noreferrer">Email</a>' : '') +
+            '<a class="btn-wa" href="' + linkConfirmar + '" target="_blank" rel="noopener noreferrer">Confirmar</a>' +
+            '<button class="btn" onclick="marcarConfirmado(' + t.id + ')">Confirmó</button>' +
+            '<button class="btn btn-red" onclick="marcarCancelado(' + t.id + ')">Cancelar</button>' +
           '</div>' +
         '</div>';
       }).join('') : 

@@ -48,7 +48,8 @@ function renderDatosPaciente(p) {
         '<div class="fg" style="margin:0"><label for="edit-nombre">Nombre</label><input id="edit-nombre" class="form-input" value="' + escapeHtml(p.nombre) + '" /></div>' +
         '<div class="fg" style="margin:0"><label for="edit-dni">DNI</label><input id="edit-dni" class="form-input" type="text" inputmode="numeric" maxlength="8" value="' + escapeHtml(p.dni || '') + '" /></div>' +
         '<div class="fg" style="margin:0"><label for="edit-tel">Teléfono</label><input id="edit-tel" class="form-input" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" value="' + escapeHtml(p.tel) + '" /></div>' +
-        '<div class="fg" style="margin:0"><label for="edit-nac">Fecha de nacimiento</label><input id="edit-nac" class="form-input" type="date" min="1900-01-01" max="2026-09-07" value="' + escapeHtml(p.nac || '') + '" /></div>' +
+        '<div class="fg" style="margin:0"><label for="edit-email">Email para recordatorios</label><input id="edit-email" class="form-input" type="email" autocomplete="email" value="' + escapeHtml(p.email || '') + '" /></div>' +
+        '<div class="fg" style="margin:0"><label for="edit-nac">Fecha de nacimiento</label><input id="edit-nac" class="form-input" type="date" min="1900-01-01" value="' + escapeHtml(p.nac || '') + '" /></div>' +
         '<div class="fg" style="margin:0"><label for="edit-os">Obra social</label><input id="edit-os" class="form-input" value="' + escapeHtml(p.obraSocial || '') + '" /></div>' +
         '<div class="fg" style="margin:0"><label for="edit-obs">Observaciones</label><textarea id="edit-obs" class="form-input" style="min-height:70px">' + escapeHtml(p.obs || '') + '</textarea></div>' +
       '</div>' +
@@ -57,6 +58,7 @@ function renderDatosPaciente(p) {
         '<button class="btn" style="flex:1;background:var(--bg)" onclick="eliminarPaciente(' + p.id + ')">Eliminar</button>' +
       '</div>' +
     '</div>';
+  document.getElementById('edit-nac').max = fechaStr(new Date());
 }
 
 async function guardarDatosPaciente() {
@@ -66,6 +68,7 @@ async function guardarDatosPaciente() {
   const nombre = normalizarTexto(document.getElementById('edit-nombre').value);
   const dni = normalizarDni(document.getElementById('edit-dni').value);
   const tel = normalizarTelefono(document.getElementById('edit-tel').value);
+  const email = normalizarEmail(document.getElementById('edit-email').value);
 
   if (!nombre) {
     alert('Ingresá un nombre para el paciente');
@@ -79,6 +82,11 @@ async function guardarDatosPaciente() {
     alert('Ingresá un teléfono válido');
     return;
   }
+  if (!validarEmailOpcional(email)) {
+    mostrarError('Ingresá un email válido o dejá el campo vacío.');
+    marcarCampoInvalido('edit-email');
+    return;
+  }
 
   const duplicate = pacientes.find(x => x.id !== p.id && normalizarTelefono(x.tel) === tel);
   if (duplicate) {
@@ -89,6 +97,7 @@ async function guardarDatosPaciente() {
   p.nombre = nombre;
   p.dni = dni;
   p.tel = tel;
+  p.email = email;
   p.nac = document.getElementById('edit-nac').value;
   p.obraSocial = normalizarObraSocial(document.getElementById('edit-os').value);
   p.obs = normalizarTexto(document.getElementById('edit-obs').value);
@@ -123,7 +132,7 @@ function switchDetTab(tab) {
   const activeBtn = document.querySelector('[onclick="switchDetTab(\'' + tab + '\')"]');
   if (activeBtn) activeBtn.classList.add('active');
 
-  ['det-datos', 'det-odonto', 'det-trats', 'det-pagos', 'det-turnos'].forEach(id => {
+  ['det-datos', 'det-odonto', 'det-trats', 'det-pagos', 'det-turnos', 'det-historial'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });
@@ -144,6 +153,9 @@ function switchDetTab(tab) {
   } else if (tab === 'turnos') {
     document.getElementById('det-turnos').style.display = 'block';
     renderDetTurnos();
+  } else if (tab === 'historial') {
+    document.getElementById('det-historial').style.display = 'block';
+    renderHistorialPaciente(detPacId);
   }
 }
 

@@ -220,6 +220,7 @@
 
       if (event === 'SIGNED_OUT') {
         appInitialized = false;
+        limpiarDatosEnMemoria();
         if (!recoveryMode) showAuthScreen();
       }
     });
@@ -458,6 +459,7 @@
     }
     // onAuthStateChange (evento SIGNED_OUT) muestra la pantalla de auth.
     currentSession = null;
+    limpiarDatosEnMemoria();
 
     const loginForm = document.getElementById('login-form');
     const registerForm = document.getElementById('register-form');

@@ -81,7 +81,7 @@ async function init() {
     }
 
     const hoyInput = fechaStr(new Date());
-    ['tn-nac', 'np-nac'].forEach((id) => {
+    ['tn-nac', 'np-nac', 'edit-nac'].forEach((id) => {
       const input = document.getElementById(id);
       if (!input) return;
       input.max = hoyInput;
@@ -136,7 +136,17 @@ async function init() {
 
     document.querySelectorAll('.nav-btn').forEach((b, i) => {
       b.classList.toggle('active', tabs[i] === t);
+      if (tabs[i] === t) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
     });
+    const titulos = {
+      agenda: 'Agenda',
+      calendario: 'Calendario',
+      pacientes: 'Pacientes',
+      dashboard: 'Estadísticas',
+      alertas: 'Alertas'
+    };
+    document.getElementById('hdr-page-title').textContent = titulos[t];
     
     document.querySelectorAll('.view').forEach(v => {
       v.classList.remove('active');

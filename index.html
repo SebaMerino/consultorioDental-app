@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#1D9E75">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,7 +27,8 @@
 <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
 <div id="auth-screen" class="auth-screen">
   <div class="auth-card">
-    <div class="auth-title">🔐 Acceso al consultorio</div>
+    <div class="auth-brand"><span class="brand-mark" aria-hidden="true">CD</span><strong>Consultorio Dental</strong></div>
+    <div class="auth-title">Ingresá a tu espacio</div>
     <div class="auth-subtitle">Ingresá tus credenciales o creá una cuenta para comenzar</div>
     <div class="auth-toggle">
       <button class="auth-toggle-btn active" id="tab-login" type="button" onclick="showAuthTab('login')">Iniciar sesión</button>
@@ -64,7 +65,7 @@
     </form>
   </div>
   <div id="forgot-card" class="auth-card hidden-form">
-    <div class="auth-title">📧 Recuperar contraseña</div>
+    <div class="auth-title">Recuperar contraseña</div>
     <div class="auth-subtitle">Ingresá el email de tu cuenta y te enviaremos un enlace para crear una nueva contraseña</div>
     <form id="forgot-form" onsubmit="event.preventDefault(); sendPasswordReset();">
       <div class="fg">
@@ -77,7 +78,7 @@
     </form>
   </div>
   <div id="reset-card" class="auth-card hidden-form">
-    <div class="auth-title">🔑 Nueva contraseña</div>
+    <div class="auth-title">Nueva contraseña</div>
     <div class="auth-subtitle">Elegí una contraseña nueva para volver a ingresar al consultorio</div>
     <form id="reset-form" onsubmit="event.preventDefault(); updatePassword();">
       <div class="fg">
@@ -94,24 +95,30 @@
   </div>
 </div>
 <div id="app-shell" style="display:none">
+<a class="skip-link" href="#app-main-content">Saltar al contenido</a>
 <div class="app-layout">
   <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="cerrarMenu()"></div>
   <aside class="sidebar" id="sidebar">
-    <div class="sidebar-title">Menú</div>
-    <nav class="nav">
-      <button class="nav-btn active" onclick="goTab('agenda')"><span class="nav-icon">📅</span>Agenda</button>
-      <button class="nav-btn" onclick="goTab('calendario')"><span class="nav-icon">🗓</span>Calendario</button>
-      <button class="nav-btn" onclick="goTab('pacientes')"><span class="nav-icon">👤</span>Pacientes</button>
-      <button class="nav-btn" onclick="goTab('dashboard')"><span class="nav-icon">📊</span>Estadísticas</button>
-      <button class="nav-btn" onclick="goTab('alertas')"><span class="nav-icon">🔔</span>Alertas</button>
+    <a class="brand" href="#" onclick="goTab('agenda');return false" aria-label="Consultorio Dental, ir a agenda">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M9.1 5.2c2.5 0 4.2 1.4 6.9 1.4s4.4-1.4 6.9-1.4c3.4 0 5.7 2.7 5.7 6.1 0 4.1-2.5 7.2-4.1 10.5-1.1 2.4-1.7 5-3.5 5-.9 0-1.3-1.1-1.7-2.8-.7-2.6-1.3-4.2-3.3-4.2s-2.6 1.6-3.3 4.2c-.4 1.7-.8 2.8-1.7 2.8-1.8 0-2.4-2.6-3.5-5C6 18.5 3.5 15.4 3.5 11.3c0-3.4 2.3-6.1 5.6-6.1Z"/></svg></span>
+      <span><strong>Consultorio</strong><small>Gestión odontológica</small></span>
+    </a>
+    <div class="sidebar-title">Espacio de trabajo</div>
+    <nav class="nav" aria-label="Navegación principal">
+      <button class="nav-btn active" aria-current="page" onclick="goTab('agenda')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16" rx="2"></rect><path d="M9 4.5V3h6v1.5M8.5 10h7M8.5 14h7M8.5 18h4"></path></svg></span>Agenda</button>
+      <button class="nav-btn" onclick="goTab('calendario')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="15" rx="2"></rect><path d="M8 3.5v4M16 3.5v4M4 9.5h16M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"></path></svg></span>Calendario</button>
+      <button class="nav-btn" onclick="goTab('pacientes')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"></path><circle cx="10" cy="8" r="3.5"></circle><path d="M16 4.8a3.5 3.5 0 0 1 0 6.8M17 15h.5a3.5 3.5 0 0 1 3.5 3.5V20"></path></svg></span>Pacientes</button>
+      <button class="nav-btn" onclick="goTab('dashboard')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V11h4v9M10 20V5h4v15M16 20v-7h4v7M3 20.5h18"></path></svg></span>Estadísticas</button>
+      <button class="nav-btn" onclick="goTab('alertas')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></svg></span>Alertas</button>
     </nav>
+    <div class="sidebar-footer"><span class="status-dot"></span>Espacio privado</div>
   </aside>
-<div class="app-main">
-<div class="hdr">
+<main class="app-main" id="app-main-content" tabindex="-1">
+<header class="hdr">
   <div class="hdr-left">
     <div class="hdr-title">
       <button class="menu-btn" id="menu-btn" onclick="toggleMenu()" aria-label="Abrir menú" aria-expanded="false">☰</button>
-      🦷 Consultorio Dental
+      <span id="hdr-page-title">Agenda</span>
     </div>
     <div class="hdr-meta">
       <span class="hdr-user" id="hdr-user"></span>
@@ -124,11 +131,18 @@
     <button class="hdr-btn" id="hdr-btn" onclick="abrirModal('turno')">+ Turno</button>
     <button class="hdr-btn hdr-btn-secondary" id="hdr-logout" onclick="logout()">Salir</button>
   </div>
-</div>
+</header>
 
 <div id="v-agenda" class="view active">
+  <div class="view-heading">
+    <div><span class="eyebrow">OPERACIÓN DIARIA</span><h1>Agenda</h1><p>Organizá los turnos y el seguimiento de tus pacientes.</p></div>
+    <button class="btn btn-secondary" type="button" onclick="exportarTurnosCSV()">Exportar turnos</button>
+  </div>
+  <div class="agenda-filters">
+    <label class="filter-search" for="agenda-buscar"><span aria-hidden="true">⌕</span><input id="agenda-buscar" type="search" placeholder="Buscar paciente o motivo" oninput="renderAgenda()"></label>
+    <label class="filter-select" for="agenda-estado"><span>Estado</span><select id="agenda-estado" onchange="renderAgenda()"><option value="todos">Todos</option><option value="activo">Activos</option><option value="confirmado">Confirmados</option><option value="pendiente">Sin confirmar</option><option value="cancelado">Cancelados</option><option value="ausente">Ausencias</option></select></label>
+  </div>
   <div id="install-banner" class="install-banner">
-    <span style="font-size:22px">📲</span>
     <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--green-dark)">Instalá la app</div><div style="font-size:12px;color:var(--text2)">Tocá para agregar al inicio</div></div>
     <button id="btn-install" class="btn btn-green" style="font-size:12px;padding:6px 12px">Instalar</button>
   </div>
@@ -142,6 +156,9 @@
 </div>
 
 <div id="v-calendario" class="view">
+  <div class="view-heading">
+    <div><span class="eyebrow">PLANIFICACIÓN</span><h1>Calendario</h1><p>Consultá turnos y disponibilidad del consultorio.</p></div>
+  </div>
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
     <button class="btn" onclick="calNav(-1)" style="font-size:18px;padding:6px 14px">‹</button>
     <span style="font-size:16px;font-weight:600" id="cal-tit"></span>
@@ -153,11 +170,18 @@
 </div>
 
 <div id="v-pacientes" class="view">
-  <div class="search-wrap"><span class="search-icon">🔍</span><input id="buscar" type="text" placeholder="Nombre o teléfono..." oninput="renderPacientes()"></div>
+  <div class="view-heading">
+    <div><span class="eyebrow">REGISTROS</span><h1>Pacientes</h1><p>Datos de contacto e información de cada paciente.</p></div>
+    <div class="heading-actions"><button class="btn btn-secondary" type="button" onclick="exportarPacientesCSV()">Exportar CSV</button><button class="btn btn-green" type="button" onclick="abrirModal('paciente')">Nuevo paciente</button></div>
+  </div>
+  <div class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="buscar" type="search" aria-label="Buscar pacientes" placeholder="Nombre, teléfono, email o DNI..." oninput="renderPacientes()"></div>
   <div id="lista-pacientes"></div>
 </div>
 
 <div id="v-dashboard" class="view">
+  <div class="view-heading">
+    <div><span class="eyebrow">RENDIMIENTO</span><h1>Estadísticas</h1><p>Un resumen de turnos, ingresos y tratamientos.</p></div>
+  </div>
   <div class="sec" style="margin-top:0">Este mes</div>
   <div class="stats">
     <div class="stat"><div class="stat-n" id="d-turnos">0</div><div class="stat-l">Turnos</div></div>
@@ -176,18 +200,21 @@
 </div>
 
 <div id="v-alertas" class="view">
+  <div class="view-heading">
+    <div><span class="eyebrow">SEGUIMIENTO</span><h1>Alertas</h1><p>Revisá confirmaciones, inasistencias y tareas pendientes.</p></div>
+  </div>
   <div class="sec" style="margin-top:0">Turnos de hoy</div><div id="alerta-hoy"></div>
   <div class="sec">Confirmaciones pendientes (en 2 días)</div><div id="alerta-confirm"></div>
   <div class="sec">Pacientes con ausencias reiteradas</div><div id="alerta-ausencias"></div>
 </div>
-</div><!-- /app-main -->
+</main><!-- /app-main-content -->
 </div><!-- /app-layout -->
 
 <!-- MODAL TURNO -->
-<div class="modal-bg" id="m-turno"><div class="modal">
+<div class="modal-bg" id="m-turno"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-turno-title">
   <div class="modal-handle"></div>
   <div class="modal-scroll">
-  <div class="modal-title">Nuevo turno</div>
+  <div class="modal-title" id="modal-turno-title">Nuevo turno</div>
   <div class="fg"><label>Paciente *</label><select id="f-pac" onchange="onPacChange()"><option value="">— Seleccionar —</option></select></div>
   <div id="turno-pac-existente">
     <div class="fg"><label>Teléfono WhatsApp *</label><input id="f-tel" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="2615551234"></div>
@@ -199,7 +226,8 @@
     <div class="fg"><label>Nombre completo *</label><input id="tn-nombre" type="text" placeholder="Ej: María González"></div>
     <div class="fg"><label>DNI</label><input id="tn-dni" type="text" inputmode="numeric" maxlength="8" placeholder="Ej: 30123456"></div>
     <div class="fg"><label>Teléfono WhatsApp *</label><input id="tn-tel" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="2615551234"></div>
-    <div class="fg"><label>Fecha de nacimiento</label><input id="tn-nac" type="date" min="1900-01-01" max="2026-09-07"></div>
+    <div class="fg"><label for="tn-email">Email para recordatorios</label><input id="tn-email" type="email" autocomplete="email" placeholder="paciente@ejemplo.com"></div>
+    <div class="fg"><label>Fecha de nacimiento</label><input id="tn-nac" type="date" min="1900-01-01"></div>
     <div class="fg"><label>Obra Social</label><input id="tn-os" type="text" placeholder="Ej: OSDE, PAMI, Particular..."></div>
     <div class="fg"><label>Observaciones (alergias, medicación...)</label><textarea id="tn-obs" placeholder="Ej: Alergia a penicilina..."></textarea></div>
   </div>
@@ -219,14 +247,15 @@
 
 
 <!-- MODAL PACIENTE  -->
-<div class="modal-bg" id="m-paciente"><div class="modal">
+<div class="modal-bg" id="m-paciente"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-paciente-title">
   <div class="modal-handle"></div>
   <div class="modal-scroll">
-  <div class="modal-title">Nuevo paciente</div>
+  <div class="modal-title" id="modal-paciente-title">Nuevo paciente</div>
   <div class="fg"><label>Nombre completo *</label><input id="np-nombre" type="text" placeholder="Ej: María González"></div>
   <div class="fg"><label>DNI</label><input id="np-dni" type="text" inputmode="numeric" maxlength="8" placeholder="Ej: 30123456"></div>
   <div class="fg"><label>Teléfono WhatsApp *</label><input id="np-tel" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="2615551234"></div>
-  <div class="fg"><label>Fecha de nacimiento</label><input id="np-nac" type="date" min="1900-01-01" max="2026-09-07"></div>
+  <div class="fg"><label for="np-email">Email para recordatorios</label><input id="np-email" type="email" autocomplete="email" placeholder="paciente@ejemplo.com"></div>
+  <div class="fg"><label>Fecha de nacimiento</label><input id="np-nac" type="date" min="1900-01-01"></div>
   <div class="fg"><label>Obra Social</label><input id="np-os" type="text" placeholder="Ej: OSDE, PAMI, Particular..."></div>
   <div class="fg"><label>Observaciones (alergias, medicación...)</label><textarea id="np-obs" placeholder="Ej: Alergia a penicilina..."></textarea></div>
   <div class="form-hint">El DNI es opcional. Si lo cargás, debe tener entre 7 y 8 dígitos.</div>
@@ -236,7 +265,7 @@
 </div></div>
 
 <!-- MODAL DETALLE PACIENTE -->
-<div class="modal-bg" id="m-detalle"><div class="modal">
+<div class="modal-bg" id="m-detalle"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dp-nombre">
   <div class="modal-handle"></div>
   <div class="modal-scroll">
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
@@ -246,11 +275,12 @@
   </div>
   <div id="dp-obs-wrap"></div>
   <div class="modal-tabs">
-    <button class="modal-tab active" onclick="switchDetTab('datos')">👤 Datos</button>
-    <button class="modal-tab" onclick="switchDetTab('odonto')">🦷 Odonto</button>
-    <button class="modal-tab" onclick="switchDetTab('trats')">📋 Trats</button>
-    <button class="modal-tab" onclick="switchDetTab('pagos')">💰 Pagos</button>
-    <button class="modal-tab" onclick="switchDetTab('turnos')">📅 Turnos</button>
+    <button class="modal-tab active" onclick="switchDetTab('datos')">Datos</button>
+    <button class="modal-tab" onclick="switchDetTab('odonto')">Odontograma</button>
+    <button class="modal-tab" onclick="switchDetTab('trats')">Tratamientos</button>
+    <button class="modal-tab" onclick="switchDetTab('pagos')">Pagos</button>
+    <button class="modal-tab" onclick="switchDetTab('turnos')">Turnos</button>
+    <button class="modal-tab" onclick="switchDetTab('historial')">Historial</button>
   </div>
   <div id="det-datos">
   </div>
@@ -313,15 +343,16 @@
     </div>
   </div>
   <div id="det-turnos" style="display:none"><div id="dp-turnos-pac"></div></div>
+  <div id="det-historial" style="display:none"><div id="dp-historial"></div></div>
   <button class="btn btn-full" style="background:var(--bg);margin-top:12px" onclick="cerrarModal('m-detalle')">Cerrar</button>
   </div>
 </div></div>
 
 <!-- MODAL CONFIG -->
-<div class="modal-bg" id="m-horarios"><div class="modal">
+<div class="modal-bg" id="m-horarios"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-config-title">
   <div class="modal-handle"></div>
   <div class="modal-scroll">
-  <div class="modal-title">⚙️ Configuración del consultorio</div>
+  <div class="modal-title" id="modal-config-title">Configuración del consultorio</div>
   <div class="sec" style="margin-top:0">Nombre de la doctora</div>
   <div class="fg"><input id="cfg-dra" type="text" placeholder="Ej: PERALTA PILAR"></div>
   <div class="sec">Días de atención</div>
@@ -360,6 +391,8 @@
 <script src="js/odontograma.js"></script>
 <script src="js/dashboard.js"></script>
 <script src="js/alertas.js"></script>
+<script src="js/exportaciones.js"></script>
+<script src="js/historial.js"></script>
 <script src="js/pwa.js"></script>
 <script src="js/modales.js"></script>
 <script src="js/main.js"></script>

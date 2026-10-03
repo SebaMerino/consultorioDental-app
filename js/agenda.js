@@ -96,20 +96,38 @@ function cardTurno(t, esHoy) {
 function renderAgenda() {
     const proxFin = new Date(hoy);
     proxFin.setDate(proxFin.getDate() + 7);
- 
-    const th = turnos.filter(t => t.fecha === hoyStr && t.estado === 'activo').sort((a, b) => a.hora.localeCompare(b.hora));
-    const tp = turnos.filter(t => t.fecha > hoyStr && parseDate(t.fecha) <= proxFin && t.estado === 'activo').sort((a, b) => a.fecha.localeCompare(b.fecha) || a.hora.localeCompare(b.hora));
- 
-    document.getElementById('s-hoy').textContent = th.length;
-    document.getElementById('s-sem').textContent = turnos.filter(t => t.fecha >= hoyStr && parseDate(t.fecha) <= proxFin && t.estado === 'activo').length;
+
+    const desdeSemana = fechaStr(proxFin);
+    const estado = document.getElementById('agenda-estado')?.value || 'todos';
+    const busqueda = (document.getElementById('agenda-buscar')?.value || '').trim().toLocaleLowerCase('es');
+    const turnoEnRango = turnos.filter(t => t.fecha >= hoyStr && t.fecha <= desdeSemana);
+    const filtrados = turnoEnRango.filter(t => {
+      const paciente = pacientes.find(p => p.id === t.pacId);
+      const coincideEstado = estado === 'todos' ||
+        (estado === 'activo' && t.estado === 'activo') ||
+        (estado === 'confirmado' && t.estado === 'activo' && t.confirmado) ||
+        (estado === 'pendiente' && t.estado === 'activo' && !t.confirmado) ||
+        t.estado === estado;
+      const texto = [paciente?.nombre, paciente?.tel, t.motivo, t.fecha].join(' ').toLocaleLowerCase('es');
+      return coincideEstado && (!busqueda || texto.includes(busqueda));
+    });
+    const ordenar = (a, b) => a.fecha.localeCompare(b.fecha) || a.hora.localeCompare(b.hora);
+    const th = filtrados.filter(t => t.fecha === hoyStr).sort(ordenar);
+    const tp = filtrados.filter(t => t.fecha > hoyStr).sort(ordenar);
+    const turnosHoy = turnos.filter(t => t.fecha === hoyStr && t.estado === 'activo');
+    const turnosSemana = turnos.filter(t => t.fecha >= hoyStr && parseDate(t.fecha) <= proxFin && t.estado === 'activo');
+
+    document.getElementById('s-hoy').textContent = turnosHoy.length;
+    document.getElementById('s-sem').textContent = turnosSemana.length;
  
     const conA = pacientes.filter(p => (p.ausencias || 0) >= 2);
     document.getElementById('ausencias-alerta').innerHTML = conA.length ?
       '<div class="card" style="background:var(--orange-light);border-color:#F59E0B;margin-bottom:10px"><div style="font-size:13px;font-weight:600;color:#92400E;margin-bottom:4px">⚠️ Pacientes con ausencias reiteradas</div>' + conA.map(p => '<div style="font-size:12px;color:#92400E">' + escapeHtml(p.nombre) + ' — ' + p.ausencias + ' ausencias</div>').join('') + '</div>' :
       '';
  
-    document.getElementById('lista-hoy').innerHTML = th.length ? th.map(t => cardTurno(t, true)).join('') : '<div class="empty">Sin turnos hoy 🎉</div>';
-    document.getElementById('lista-prox').innerHTML = tp.length ? tp.map(t => cardTurno(t, false)).join('') : '<div class="empty">Sin próximos turnos</div>';
+    const vacio = '<div class="empty">No hay turnos que coincidan con estos filtros.</div>';
+    document.getElementById('lista-hoy').innerHTML = th.length ? th.map(t => cardTurno(t, true)).join('') : vacio;
+    document.getElementById('lista-prox').innerHTML = tp.length ? tp.map(t => cardTurno(t, false)).join('') : vacio;
   }
  
 function cardTurno(t, esHoy) {
@@ -123,6 +141,7 @@ function cardTurno(t, esHoy) {
     const confirmado = !!t.confirmado && t.estado === 'activo';
     const linkRecordatorio = linkWhatsAppTurno(t, 'recordatorio');
     const linkConfirmar = linkWhatsAppTurno(t, 'confirmar');
+    const linkEmail = linkEmailTurno(t);
  
     const badge = cancelado ? '<span class="badge b-cancel">Cancelado</span>' :
       ausente ? '<span class="badge b-red">No asistió</span>' :
@@ -133,7 +152,7 @@ function cardTurno(t, esHoy) {
  
     return '<div class="card' + (finalizado ? ' card-cancelado' : '') + (confirmado ? ' turno-confirmado' : '') + '"><div class="card-row" style="margin-bottom:6px"><span style="font-size:14px;font-weight:600">' + escapeHtml(t.hora) + 'hs' + fechaLine + '</span><div style="display:flex;gap:4px;align-items:center">' + recTag + badge + '</div></div><div style="font-size:15px;font-weight:500">' + escapeHtml(nombre) + '</div><div style="font-size:13px;color:var(--text2);margin-bottom:2px">' + escapeHtml(t.motivo || 'Sin motivo') + '</div>' +
       (!finalizado ?
-        '<div class="turno-actions"><a class="btn-wa' + (needsConfirm ? ' btn-wa-orange' : '') + '" href="' + linkRecordatorio + '" target="_blank">' + waIcon + ' Recordatorio</a>' + (needsConfirm ? '<a class="btn-wa btn-wa-orange" href="' + linkConfirmar + '" target="_blank">✅ Confirmar</a>' : '') + (!t.confirmado ? '<button class="btn" style="font-size:12px;padding:6px 10px;background:var(--green-light);color:var(--green-dark);border-color:var(--green)" onclick="marcarConfirmado(' + t.id + ')">✓ Confirmó</button>' : '') + ' <button class="btn" style="font-size:12px;padding:6px 10px" onclick="marcarCancelado(' + t.id + ')">✕ Canceló</button>' + ' <button class="btn btn-red" style="font-size:12px;padding:6px 10px" onclick="marcarAusente(' + t.id + ')">🚫 No asistió</button>' + ' <button class="btn" style="font-size:12px;padding:6px 10px" onclick="reprogramarTurno(' + t.id + ')">📝 Reprogramar</button>' + (pac ? '<button class="btn" style="font-size:12px;padding:6px 10px" onclick="abrirDetalle(' + pac.id + ')">📋</button>' : '') + '</div>' :
+        '<div class="turno-actions"><a class="btn-wa' + (needsConfirm ? ' btn-wa-orange' : '') + '" href="' + linkRecordatorio + '" target="_blank" rel="noopener noreferrer" aria-label="Abrir recordatorio de WhatsApp para ' + escapeHtml(nombre) + '">WhatsApp</a>' + (linkEmail ? '<a class="btn-email" href="' + escapeHtml(linkEmail) + '" target="_blank" rel="noopener noreferrer" aria-label="Preparar recordatorio en Gmail para ' + escapeHtml(nombre) + '">Email</a>' : '') + (needsConfirm ? '<a class="btn-wa btn-wa-orange" href="' + linkConfirmar + '" target="_blank" rel="noopener noreferrer">Confirmar</a>' : '') + (!t.confirmado ? '<button class="btn" onclick="marcarConfirmado(' + t.id + ')">Confirmó</button>' : '') + ' <button class="btn" onclick="marcarCancelado(' + t.id + ')">Cancelar</button>' + ' <button class="btn btn-red" onclick="marcarAusente(' + t.id + ')">No asistió</button>' + ' <button class="btn" onclick="reprogramarTurno(' + t.id + ')">Reprogramar</button>' + (pac ? '<button class="btn" onclick="abrirDetalle(' + pac.id + ')">Ver ficha</button>' : '') + '</div>' :
         '<div class="turno-actions"><button class="btn btn-del" style="font-size:12px;padding:6px 10px" onclick="eliminarTurno(' + t.id + ')">Eliminar</button></div>'
       ) + '</div>';
   }

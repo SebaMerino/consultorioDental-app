@@ -33,6 +33,7 @@ function mapPacienteDesdeDB(row) {
     nombre: row.nombre,
     dni: row.dni || '',
     tel: row.tel,
+    email: row.email || '',
     nac: row.nac || '',
     obraSocial: row.obra_social || '',
     obs: row.obs || '',
@@ -51,6 +52,7 @@ function mapPacienteHaciaDB(p, incluirId = true) {
     nombre: p.nombre,
     dni: p.dni || null,
     tel: p.tel,
+    email: p.email || null,
     nac: p.nac || null,
     obra_social: p.obraSocial || null,
     obs: p.obs || null,
@@ -143,6 +145,53 @@ let config = {
 let pacientes = [];
 let turnos = [];
 let detPacId = null;
+
+function limpiarDatosEnMemoria() {
+  config = {
+    dra: 'PERALTA PILAR',
+    dias: [1, 2, 3, 4, 5],
+    desde: '09:00',
+    hasta: '18:00',
+    bloqueados: []
+  };
+  pacientes = [];
+  turnos = [];
+  detPacId = null;
+
+  [
+    'lista-hoy', 'lista-prox', 'lista-pacientes', 'cal-detalle',
+    'cal-grid', 'd-tratamientos', 'd-deudas', 'chart-turnos', 'chart-ingresos',
+    'alerta-hoy', 'alerta-confirm', 'alerta-ausencias', 'dp-obs-wrap',
+    'dp-ausencias-badge', 'dp-deuda', 'dp-trats', 'dp-pagos',
+    'dp-turnos-pac', 'dp-historial', 'det-datos'
+  ].forEach(id => {
+    const elemento = document.getElementById(id);
+    if (elemento) elemento.replaceChildren();
+  });
+
+  ['dp-nombre', 'dp-tel', 'dp-avatar', 's-hoy', 's-sem', 'd-turnos', 'd-ingresos', 'd-cancelados', 'd-ausentes'].forEach(id => {
+    const elemento = document.getElementById(id);
+    if (elemento) elemento.textContent = '';
+  });
+
+  document.querySelectorAll('#m-paciente input, #m-paciente textarea, #m-turno input, #m-turno textarea, #m-detalle input, #m-detalle textarea').forEach(elemento => {
+    elemento.value = '';
+  });
+  document.querySelectorAll('#det-odonto .diente').forEach(diente => {
+    diente.classList.remove('caries', 'tratado', 'extraccion', 'corona', 'ausente');
+    const icono = diente.querySelector('.d-ico');
+    if (icono) icono.textContent = '';
+  });
+  ['f-pac', 'agenda-buscar'].forEach(id => {
+    const elemento = document.getElementById(id);
+    if (elemento) elemento.value = '';
+  });
+  const filtroEstado = document.getElementById('agenda-estado');
+  if (filtroEstado) filtroEstado.value = 'todos';
+  document.querySelectorAll('.modal-bg.open').forEach(modal => modal.classList.remove('open'));
+  if (typeof turnoEditId !== 'undefined') turnoEditId = null;
+  if (typeof estadoOdonto !== 'undefined') estadoOdonto = 'sano';
+}
 
 // ==========================================
 // CARGA INICIAL DESDE SUPABASE

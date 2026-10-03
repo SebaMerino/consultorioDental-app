@@ -23,21 +23,23 @@ function actualizarSelectPac() {
       document.getElementById('tn-nombre').value = '';
       document.getElementById('tn-dni').value = '';
       document.getElementById('tn-tel').value = '';
+      document.getElementById('tn-email').value = '';
       document.getElementById('tn-nac').value = '';
       document.getElementById('tn-os').value = '';
       document.getElementById('tn-obs').value = '';
-      limpiarErroEnFormulario(['tn-nombre', 'tn-dni', 'tn-tel', 'tn-nac', 'tn-os', 'tn-obs']);
+      limpiarErroEnFormulario(['tn-nombre', 'tn-dni', 'tn-tel', 'tn-email', 'tn-nac', 'tn-os', 'tn-obs']);
     } else {
       document.getElementById('turno-pac-existente').style.display = 'block';
       document.getElementById('turno-pac-nuevo').style.display = 'none';
       document.getElementById('tn-nombre').value = '';
       document.getElementById('tn-dni').value = '';
       document.getElementById('tn-tel').value = '';
+      document.getElementById('tn-email').value = '';
       document.getElementById('tn-nac').value = '';
       document.getElementById('tn-os').value = '';
       document.getElementById('tn-obs').value = '';
       autoTel();
-      limpiarErroEnFormulario(['tn-nombre', 'tn-dni', 'tn-tel', 'tn-nac', 'tn-os', 'tn-obs']);
+      limpiarErroEnFormulario(['tn-nombre', 'tn-dni', 'tn-tel', 'tn-email', 'tn-nac', 'tn-os', 'tn-obs']);
     }
   }
   
@@ -57,12 +59,13 @@ function actualizarSelectPac() {
     document.getElementById('tn-nombre').value = '';
     document.getElementById('tn-dni').value = '';
     document.getElementById('tn-tel').value = '';
+    document.getElementById('tn-email').value = '';
     document.getElementById('tn-nac').value = '';
     document.getElementById('tn-os').value = '';
     document.getElementById('tn-obs').value = '';
     document.getElementById('turno-pac-existente').style.display = 'block';
     document.getElementById('turno-pac-nuevo').style.display = 'none';
-    limpiarErroEnFormulario(['f-pac', 'f-tel', 'f-fecha', 'f-hora', 'f-motivo', 'tn-nombre', 'tn-dni', 'tn-tel', 'tn-nac', 'tn-os', 'tn-obs']);
+    limpiarErroEnFormulario(['f-pac', 'f-tel', 'f-fecha', 'f-hora', 'f-motivo', 'tn-nombre', 'tn-dni', 'tn-tel', 'tn-email', 'tn-nac', 'tn-os', 'tn-obs']);
     const btn = document.getElementById('btn-guardar-turno');
     if (btn) btn.textContent = 'Guardar turno';
     
@@ -121,12 +124,24 @@ function actualizarSelectPac() {
       return;
     }
 
+    const turnoEnHorario = buscarTurnoEnHorario(turnos, fecha, hora, turnoEditId);
+    if (turnoEnHorario) {
+      const pacienteEnHorario = pacientes.find(p => p.id === turnoEnHorario.pacId);
+      mostrarError('Ese horario ya está ocupado' + (pacienteEnHorario ? ' por ' + pacienteEnHorario.nombre : '') + '. Elegí otro horario.');
+      return;
+    }
+
+    if (!esHabilidado(fecha) && !confirm('Este día no es laborable o está bloqueado. ¿Agendarlo igual?')) {
+      return;
+    }
+
     let pid, tel, nombrePaciente;
     
     if (pv === 'nuevo') {
       const nombre = normalizarTexto(document.getElementById('tn-nombre').value);
       const dni = normalizarDni(document.getElementById('tn-dni').value);
       const telInput = normalizarTelefono(document.getElementById('tn-tel').value);
+      const email = normalizarEmail(document.getElementById('tn-email').value);
       
       if (!nombre) {
         mostrarError('Ingresá el nombre del paciente nuevo.');
@@ -146,6 +161,12 @@ function actualizarSelectPac() {
         return;
       }
 
+      if (!validarEmailOpcional(email)) {
+        mostrarError('Ingresá un email válido o dejá el campo vacío.');
+        marcarCampoInvalido('tn-email');
+        return;
+      }
+
       const pacienteExistente = AppState.getPacienteByTel(telInput);
       if (pacienteExistente) {
         mostrarError(`Ya existe el paciente ${pacienteExistente.nombre}. Se usará ese registro.`);
@@ -158,6 +179,7 @@ function actualizarSelectPac() {
             nombre,
             dni,
             tel: telInput,
+            email,
             nac: document.getElementById('tn-nac').value,
             obraSocial: normalizarObraSocial(document.getElementById('tn-os').value),
             obs: normalizarTexto(document.getElementById('tn-obs').value),
@@ -185,16 +207,6 @@ function actualizarSelectPac() {
         marcarCampoInvalido('f-tel');
         return;
       }
-    }
-
-    const turnoDuplicado = turnos.some(t => t.id !== turnoEditId && t.pacId === pid && t.fecha === fecha && t.hora === hora && t.estado === 'activo');
-    if (turnoDuplicado) {
-      mostrarError('Ya existe un turno activo para este paciente en esa fecha y hora.');
-      return;
-    }
-    
-    if (!esHabilidado(fecha) && !confirm('Este día no es laborable o está bloqueado. ¿Agendarlo igual?')) {
-        return;
     }
 
     setBtnLoading('btn-guardar-turno');
@@ -253,7 +265,6 @@ function actualizarSelectPac() {
 
       renderAll();
       cerrarModal('m-turno');
-      resetTurnoForm();
     } catch (e) {
       mostrarError('No se pudo guardar el turno. Revisá tu conexión e intentá de nuevo.');
     } finally {

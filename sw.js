@@ -1,6 +1,6 @@
 // Se sube la versión del cache cada vez que cambian los archivos de la app,
 // para forzar a los navegadores a descargar la versión nueva.
-const CACHE = 'consultorio-v23';
+const CACHE = 'consultorio-v24';
 
 // Rutas relativas (sin "/" inicial) para que funcionen tanto si la app
 // vive en la raíz del dominio como en una subcarpeta.
@@ -21,6 +21,8 @@ const ASSETS = [
   './js/odontograma.js',
   './js/dashboard.js',
   './js/alertas.js',
+  './js/exportaciones.js',
+  './js/historial.js',
   './js/pwa.js',
   './js/modales.js',
   './js/main.js',

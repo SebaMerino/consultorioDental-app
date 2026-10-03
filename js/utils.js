@@ -165,9 +165,24 @@ function esHabilidado(ds) {
   return config.dias.includes(d.getDay()) && !esBloqueado(ds);
 }
 
+function buscarTurnoEnHorario(turnosActuales, fecha, hora, excluirId) {
+  return turnosActuales.find(t =>
+    t.id !== excluirId && t.fecha === fecha && t.hora === hora && t.estado === 'activo'
+  );
+}
+
 function validarDni(valor) {
   const v = normalizarDni(valor);
   return v.length >= 7 && v.length <= 8;
+}
+
+function normalizarEmail(valor) {
+  return String(valor || '').trim().toLowerCase();
+}
+
+function validarEmailOpcional(valor) {
+  const email = normalizarEmail(valor);
+  return !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 function textoRecordatorioTurno(t, paciente) {
@@ -189,4 +204,28 @@ function linkWhatsAppTurno(t, tipo = 'recordatorio') {
     : textoRecordatorioTurno(t, paciente);
 
   return 'https://wa.me/' + (t.tel || '5490000000000') + '?text=' + encodeURIComponent(texto);
+}
+
+function linkEmailTurno(t) {
+  const paciente = pacientes.find(p => p.id === t.pacId);
+  if (!paciente || !validarEmailOpcional(paciente.email) || !paciente.email) return '';
+
+  const fecha = parseDate(t.fecha).toLocaleDateString('es-AR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  });
+  const asunto = 'Recordatorio de turno odontológico';
+  const cuerpo = 'Hola ' + paciente.nombre + ',\n\nTe recordamos tu turno con ' +
+    nombreProfesionalActual() + ' para el ' + fecha + ' a las ' + t.hora +
+    ' hs.\n\nSi necesitás reprogramar, comunicate con el consultorio.\n\n¡Te esperamos!';
+  const parametros = new URLSearchParams({
+    view: 'cm',
+    fs: '1',
+    to: paciente.email,
+    su: asunto,
+    body: cuerpo
+  });
+  return 'https://mail.google.com/mail/?' + parametros.toString();
 }
