@@ -35,12 +35,12 @@ async function renderHistorialPaciente(id) {
 
   if (error) {
     console.error('Error cargando historial del paciente:', error.message);
-    contenedor.innerHTML = '<div class="empty">No se pudo cargar el historial. Aplicá migracion_mejoras.sql en Supabase y volvé a intentar.</div>';
+    contenedor.innerHTML = emptyState('alert', 'No se pudo cargar el historial', 'Aplicá migracion_mejoras.sql en Supabase y volvé a intentar.');
     return;
   }
 
   if (!data.length) {
-    contenedor.innerHTML = '<div class="empty">Todavía no hay cambios registrados.</div>';
+    contenedor.innerHTML = emptyState('history', 'Sin cambios registrados', 'Cada modificación de la ficha quedará registrada en esta línea de tiempo.');
     return;
   }
 

@@ -125,6 +125,76 @@ function initials(n) {
   return n.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
 }
 
+// ==========================================
+// RECURSOS VISUALES (íconos, avatares, estados vacíos)
+// Sólo generan HTML de presentación: no tocan datos.
+// ==========================================
+
+const ICONS = {
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  checkCircle: '<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
+  message: '<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  userX: '<path d="M15 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 3 18.5V20"/><circle cx="9" cy="8" r="3.5"/><path d="m17 8 4 4M21 8l-4 4"/>',
+  users: '<path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M17 4.8a3.5 3.5 0 0 1 0 6.4M20.5 20v-1.5a3.5 3.5 0 0 0-2.5-3.35"/>',
+  reschedule: '<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
+  repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/>',
+  idCard: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.3 1.7-2 3-2s2.4.7 3 2M14 10h4M14 14h3"/>',
+  shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6Z"/><path d="M12 9v6M9 12h6"/>',
+  cake: '<path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0M12 12V8M12 5.5v-.01"/>',
+  clipboard: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
+  stethoscope: '<path d="M5 3v5a5 5 0 0 0 10 0V3M5 3H3.5M15 3h1.5"/><path d="M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+  wallet: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 15h2"/>',
+  trendUp: '<path d="m3 17 6-6 4 4 8-8M14 7h7v7"/>',
+  trendDown: '<path d="m3 7 6 6 4-4 8 8M14 17h7v-7"/>',
+  minus: '<path d="M5 12h14"/>',
+  crown: '<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5Z"/>',
+  dot: '<circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/>',
+  sparkles: '<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8Z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7Z"/>',
+  tooth: '<path d="M7 3c2 0 3 1 5 1s3-1 5-1c2.5 0 4 2 4 4.5 0 3-2 5.5-3 8-.8 2-1.2 5.5-2.6 5.5-1.6 0-1.2-6-3.4-6s-1.8 6-3.4 6C7.2 21 6.8 17.5 6 15.5c-1-2.5-3-5-3-8C3 5 4.5 3 7 3Z"/>'
+};
+
+function icon(nombre, clase) {
+  const path = ICONS[nombre];
+  if (!path) return '';
+  return '<svg class="ico' + (clase ? ' ' + clase : '') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + path + '</svg>';
+}
+
+// Color pastel estable por paciente: el mismo nombre siempre da el mismo tono.
+function avatarTone(nombre) {
+  const s = String(nombre || '').trim().toLowerCase();
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return 'tone-' + (h % 8);
+}
+
+// Estado vacío ilustrado (SVG inline, usa los colores del tema activo).
+function emptyState(ico, titulo, texto) {
+  const glyph = ICONS[ico] || ICONS.sparkles;
+  const ilus = '<svg class="empty-illus" viewBox="0 0 120 90" aria-hidden="true" focusable="false">' +
+    '<ellipse cx="60" cy="80" rx="38" ry="5" fill="var(--border-subtle)"/>' +
+    '<circle cx="60" cy="42" r="34" fill="var(--accent-soft)"/>' +
+    '<rect x="34" y="22" width="52" height="44" rx="10" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.5"/>' +
+    '<rect x="34" y="22" width="52" height="10" rx="5" fill="var(--brand-100)"/>' +
+    '<g transform="translate(48 35) scale(1)" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + glyph + '</g>' +
+    '<circle cx="94" cy="20" r="3" fill="var(--sage-300)"/><circle cx="22" cy="54" r="2.5" fill="var(--brand-300)"/>' +
+    '<path d="M97 52l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2Z" fill="var(--warn-solid)" opacity=".7"/>' +
+    '</svg>';
+  return '<div class="empty">' + ilus +
+    '<div class="empty-title">' + escapeHtml(titulo) + '</div>' +
+    (texto ? '<div class="empty-text">' + escapeHtml(texto) + '</div>' : '') +
+    '</div>';
+}
+
 function fmtFecha(s) {
   return parseDate(s).toLocaleDateString('es-AR', {
     day: 'numeric',

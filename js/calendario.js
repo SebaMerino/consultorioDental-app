@@ -26,7 +26,7 @@ function renderCalendario() {
       else if (esH) cls += ' cal-today';
       else if (bloq) cls += ' cal-bloq';
       
-      cells += '<div class="' + cls + '" onclick="calSel=\'' + ds + '\';renderCalendario()">' + d + dot + '</div>';
+      cells += '<button type="button" class="' + cls + '" onclick="calSel=\'' + ds + '\';renderCalendario()"' + (esSel ? ' aria-pressed="true"' : '') + ' aria-label="' + d + ' de ' + MESES[calMes] + (dot ? ', con turnos' : '') + (bloq ? ', no laborable' : '') + '">' + d + dot + '</button>';
     }
     
     document.getElementById('cal-grid').innerHTML = cells;
@@ -34,11 +34,11 @@ function renderCalendario() {
     const dt = turnos.filter(t => t.fecha === calSel && t.estado !== 'cancelado' && t.estado !== 'ausente').sort((a, b) => a.hora.localeCompare(b.hora));
     const lbl = parseDate(calSel).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
     
-    const bloqInfo = esBloqueado(calSel) ? 
-      '<div class="card" style="background:var(--red-light);border-color:var(--red);margin-bottom:8px"><div style="font-size:13px;color:var(--red)">🔴 Día bloqueado: ' + escapeHtml(config.bloqueados.find(b => b.fecha === calSel)?.motivo || 'Sin motivo') + '</div></div>' :
-      (!esHabilidado(calSel) ? '<div class="card" style="background:#F3F4F6;margin-bottom:8px"><div style="font-size:13px;color:var(--text2)">📅 Día no laborable</div></div>' : '');
-      
-    document.getElementById('cal-detalle').innerHTML = '<div class="sec">' + lbl + '</div>' + bloqInfo + (dt.length ? dt.map(t => cardTurno(t, calSel === hoyStr)).join('') : '<div class="empty">Sin turnos este día</div>');
+    const bloqInfo = esBloqueado(calSel) ?
+      '<div class="alert-banner alert-banner--danger" role="note"><span class="alert-ico">' + icon('x') + '</span><div><strong>Día bloqueado</strong>' + escapeHtml(config.bloqueados.find(b => b.fecha === calSel)?.motivo || 'Sin motivo') + '</div></div>' :
+      (!esHabilidado(calSel) ? '<div class="alert-banner alert-banner--neutral" role="note"><span class="alert-ico">' + icon('calendar') + '</span><div><strong>Día no laborable</strong>Fuera de los días de atención configurados.</div></div>' : '');
+
+    document.getElementById('cal-detalle').innerHTML = '<div class="sec">' + lbl + '</div>' + bloqInfo + (dt.length ? dt.map(t => cardTurno(t, calSel === hoyStr)).join('') : emptyState('calendar', 'Sin turnos este día', 'Elegí otra fecha o agendá un turno nuevo.'));
   }
   
   function calNav(d) {

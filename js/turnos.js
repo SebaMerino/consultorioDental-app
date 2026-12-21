@@ -4,7 +4,7 @@
 
 function actualizarSelectPac() {
     const sel = document.getElementById('f-pac');
-    sel.innerHTML = '<option value="">— Seleccionar —</option><option value="nuevo">➕ Nuevo paciente</option>' + 
+    sel.innerHTML = '<option value="">— Seleccionar —</option><option value="nuevo">+ Nuevo paciente</option>' + 
       pacientes.map(p => '<option value="' + p.id + '">' + escapeHtml(p.nombre) + '</option>').join('');
   }
   
@@ -49,7 +49,7 @@ function actualizarSelectPac() {
     turnoEditId = null;
     const pacSelect = document.getElementById('f-pac');
     if (pacSelect) {
-      pacSelect.innerHTML = '<option value="">— Seleccionar —</option><option value="nuevo">➕ Nuevo paciente</option>' +
+      pacSelect.innerHTML = '<option value="">— Seleccionar —</option><option value="nuevo">+ Nuevo paciente</option>' +
         pacientes.map(p => '<option value="' + p.id + '">' + escapeHtml(p.nombre) + '</option>').join('');
       pacSelect.value = '';
     }

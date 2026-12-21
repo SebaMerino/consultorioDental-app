@@ -161,11 +161,13 @@ async function init() {
       btn.style.display = 'none';
     } else if (t === 'dashboard') {
       btn.style.display = '';
-      btn.textContent = '⚙️ Config';
+      btn.textContent = 'Configuración';
+      btn.dataset.icon = 'config';
       btn.onclick = () => abrirConfig();
     } else {
       btn.style.display = '';
-      btn.textContent = '+ Turno';
+      btn.textContent = 'Nuevo turno';
+      btn.dataset.icon = 'plus';
       btn.onclick = () => abrirModal('turno');
     }
   }

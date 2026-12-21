@@ -122,12 +122,18 @@ function renderAgenda() {
  
     const conA = pacientes.filter(p => (p.ausencias || 0) >= 2);
     document.getElementById('ausencias-alerta').innerHTML = conA.length ?
-      '<div class="card" style="background:var(--orange-light);border-color:#F59E0B;margin-bottom:10px"><div style="font-size:13px;font-weight:600;color:#92400E;margin-bottom:4px">⚠️ Pacientes con ausencias reiteradas</div>' + conA.map(p => '<div style="font-size:12px;color:#92400E">' + escapeHtml(p.nombre) + ' — ' + p.ausencias + ' ausencias</div>').join('') + '</div>' :
+      '<div class="alert-banner alert-banner--warn" role="note"><span class="alert-ico">' + icon('alert') + '</span><div><strong>Pacientes con ausencias reiteradas</strong><ul>' + conA.map(p => '<li>' + escapeHtml(p.nombre) + ' — <span class="num">' + p.ausencias + '</span> ausencias</li>').join('') + '</ul></div></div>' :
       '';
- 
-    const vacio = '<div class="empty">No hay turnos que coincidan con estos filtros.</div>';
-    document.getElementById('lista-hoy').innerHTML = th.length ? th.map(t => cardTurno(t, true)).join('') : vacio;
-    document.getElementById('lista-prox').innerHTML = tp.length ? tp.map(t => cardTurno(t, false)).join('') : vacio;
+
+    const filtrando = estado !== 'todos' || !!busqueda;
+    const vacioHoy = filtrando ?
+      emptyState('search', 'Sin coincidencias', 'No hay turnos de hoy que coincidan con estos filtros.') :
+      emptyState('clock', 'Día libre de turnos', 'No hay turnos agendados para hoy. Aprovechá para planificar la semana.');
+    const vacioProx = filtrando ?
+      emptyState('search', 'Sin coincidencias', 'Probá con otro estado o término de búsqueda.') :
+      emptyState('calendar', 'Semana despejada', 'Todavía no hay turnos para los próximos 7 días.');
+    document.getElementById('lista-hoy').innerHTML = th.length ? th.map(t => cardTurno(t, true)).join('') : vacioHoy;
+    document.getElementById('lista-prox').innerHTML = tp.length ? tp.map(t => cardTurno(t, false)).join('') : vacioProx;
   }
  
 function cardTurno(t, esHoy) {
@@ -144,17 +150,25 @@ function cardTurno(t, esHoy) {
     const linkEmail = linkEmailTurno(t);
  
     const badge = cancelado ? '<span class="badge b-cancel">Cancelado</span>' :
-      ausente ? '<span class="badge b-red">No asistió</span>' :
-      t.confirmado ? '<span class="badge b-ok">✓ Confirmado</span>' :
-      (needsConfirm ? '<span class="badge b-pend">⚠ Confirmar</span>' : (esHoy ? '<span class="badge b-info">Hoy</span>' : ''));
-    const fechaLine = esHoy ? '' : ' · <span style="color:var(--text2)">' + parseDate(t.fecha).toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' }) + '</span>';
-    const recTag = t.recurrente ? '<span class="badge b-purple" style="font-size:10px">🔁 ' + t.recurrente + '</span> ' : '';
- 
-    return '<div class="card' + (finalizado ? ' card-cancelado' : '') + (confirmado ? ' turno-confirmado' : '') + '"><div class="card-row" style="margin-bottom:6px"><span style="font-size:14px;font-weight:600">' + escapeHtml(t.hora) + 'hs' + fechaLine + '</span><div style="display:flex;gap:4px;align-items:center">' + recTag + badge + '</div></div><div style="font-size:15px;font-weight:500">' + escapeHtml(nombre) + '</div><div style="font-size:13px;color:var(--text2);margin-bottom:2px">' + escapeHtml(t.motivo || 'Sin motivo') + '</div>' +
+      ausente ? '<span class="badge b-red">' + icon('userX') + 'No asistió</span>' :
+      t.confirmado ? '<span class="badge b-ok">' + icon('check') + 'Confirmado</span>' :
+      (needsConfirm ? '<span class="badge b-pend">' + icon('alert') + 'Confirmar</span>' : (esHoy ? '<span class="badge b-info badge-dot">Hoy</span>' : '<span class="badge b-neutral badge-dot">Sin confirmar</span>'));
+    const fechaLine = esHoy ? '' : '<span class="turno-fecha">' + parseDate(t.fecha).toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' }) + '</span>';
+    const recTag = t.recurrente ? '<span class="badge b-purple" title="Turno recurrente">' + icon('repeat') + escapeHtml(t.recurrente) + '</span>' : '';
+    const estadoClase = cancelado ? 'is-cancelado' : ausente ? 'is-ausente' : confirmado ? 'is-confirmado' : needsConfirm ? 'is-pendiente' : 'is-activo';
+
+    return '<article class="card turno-card ' + estadoClase + (finalizado ? ' card-cancelado' : '') + (confirmado ? ' turno-confirmado' : '') + '">' +
+      '<div class="turno-main">' +
+        '<div class="turno-time"><span class="turno-hora">' + escapeHtml(t.hora) + '<small>hs</small></span>' + fechaLine + '</div>' +
+        '<div class="turno-body">' +
+          '<div class="turno-head"><div class="turno-paciente">' + escapeHtml(nombre) + '</div><div class="turno-badges">' + recTag + badge + '</div></div>' +
+          '<div class="turno-motivo">' + icon('stethoscope') + escapeHtml(t.motivo || 'Sin motivo') + '</div>' +
+        '</div>' +
+      '</div>' +
       (!finalizado ?
-        '<div class="turno-actions"><a class="btn-wa' + (needsConfirm ? ' btn-wa-orange' : '') + '" href="' + linkRecordatorio + '" target="_blank" rel="noopener noreferrer" aria-label="Abrir recordatorio de WhatsApp para ' + escapeHtml(nombre) + '">WhatsApp</a>' + (linkEmail ? '<a class="btn-email" href="' + escapeHtml(linkEmail) + '" target="_blank" rel="noopener noreferrer" aria-label="Preparar recordatorio en Gmail para ' + escapeHtml(nombre) + '">Email</a>' : '') + (needsConfirm ? '<a class="btn-wa btn-wa-orange" href="' + linkConfirmar + '" target="_blank" rel="noopener noreferrer">Confirmar</a>' : '') + (!t.confirmado ? '<button class="btn" onclick="marcarConfirmado(' + t.id + ')">Confirmó</button>' : '') + ' <button class="btn" onclick="marcarCancelado(' + t.id + ')">Cancelar</button>' + ' <button class="btn btn-red" onclick="marcarAusente(' + t.id + ')">No asistió</button>' + ' <button class="btn" onclick="reprogramarTurno(' + t.id + ')">Reprogramar</button>' + (pac ? '<button class="btn" onclick="abrirDetalle(' + pac.id + ')">Ver ficha</button>' : '') + '</div>' :
-        '<div class="turno-actions"><button class="btn btn-del" style="font-size:12px;padding:6px 10px" onclick="eliminarTurno(' + t.id + ')">Eliminar</button></div>'
-      ) + '</div>';
+        '<div class="turno-actions"><a class="btn-wa' + (needsConfirm ? ' btn-wa-orange' : '') + '" href="' + linkRecordatorio + '" target="_blank" rel="noopener noreferrer" aria-label="Abrir recordatorio de WhatsApp para ' + escapeHtml(nombre) + '">' + icon('message') + 'WhatsApp</a>' + (linkEmail ? '<a class="btn-email" href="' + escapeHtml(linkEmail) + '" target="_blank" rel="noopener noreferrer" aria-label="Preparar recordatorio en Gmail para ' + escapeHtml(nombre) + '">' + icon('mail') + 'Email</a>' : '') + (needsConfirm ? '<a class="btn-wa btn-wa-orange" href="' + linkConfirmar + '" target="_blank" rel="noopener noreferrer">' + icon('checkCircle') + 'Confirmar</a>' : '') + '<span class="turno-actions-sep"></span>' + (!t.confirmado ? '<button class="btn" onclick="marcarConfirmado(' + t.id + ')">' + icon('check') + 'Confirmó</button>' : '') + ' <button class="btn" onclick="marcarCancelado(' + t.id + ')">' + icon('x') + 'Cancelar</button>' + ' <button class="btn btn-red" onclick="marcarAusente(' + t.id + ')">' + icon('userX') + 'No asistió</button>' + ' <button class="btn" onclick="reprogramarTurno(' + t.id + ')">' + icon('reschedule') + 'Reprogramar</button>' + (pac ? '<button class="btn btn-ghost" onclick="abrirDetalle(' + pac.id + ')">' + icon('file') + 'Ver ficha</button>' : '') + '</div>' :
+        '<div class="turno-actions"><span class="turno-actions-sep"></span><button class="btn btn-del" onclick="eliminarTurno(' + t.id + ')">' + icon('trash') + 'Eliminar</button></div>'
+      ) + '</article>';
   }
 
   async function marcarConfirmado(id) {
