@@ -1,0 +1,4 @@
+# Archivos del repositorio que no forman parte de la app publicada.
+# El "!" fuerza la regla aunque el archivo exista.
+/supabase/*   /404   404!
+/README.md    /404   404!

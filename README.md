@@ -15,6 +15,7 @@ Aplicación web (PWA) para gestionar pacientes, turnos, agenda, fichas odontoló
 ├── sw.js               Service worker (caché offline; subir CACHE al cambiar assets)
 ├── manifest.json       Manifest de la PWA
 ├── _headers            Encabezados de seguridad para Netlify
+├── _redirects          Netlify: bloquea la descarga pública de supabase/ y README
 ├── css/styles.css      Design system y estilos de todas las vistas
 ├── js/                 Módulos de la app (se cargan en orden desde index.html)
 ├── icons/              Logo e íconos de la PWA
@@ -22,7 +23,7 @@ Aplicación web (PWA) para gestionar pacientes, turnos, agenda, fichas odontoló
 └── supabase/           Migraciones SQL para ejecutar en el SQL Editor
 ```
 
-`index.html`, `sw.js`, `manifest.json` y `_headers` tienen que quedar en la raíz: el service worker sólo controla las rutas que están debajo de su ubicación y Netlify lee `_headers` desde la carpeta publicada.
+`index.html`, `sw.js`, `manifest.json`, `_headers` y `_redirects` tienen que quedar en la raíz: el service worker sólo controla las rutas que están debajo de su ubicación y Netlify lee `_headers` y `_redirects` desde la carpeta publicada.
 
 ## Preparar la base de datos
 
