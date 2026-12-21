@@ -1,21 +1,47 @@
 # Consultorio Dental
 
-Aplicación web para gestionar pacientes, turnos, agenda y fichas odontológicas.
+Aplicación web (PWA) para gestionar pacientes, turnos, agenda, fichas odontológicas y caja de un consultorio.
 
 ## Tecnología
 
-- HTML, CSS y JavaScript sin framework.
+- HTML, CSS y JavaScript sin framework ni paso de build.
 - Supabase para autenticación y persistencia.
-- Netlify para el despliegue.
+- Netlify para el despliegue (la raíz del repositorio es la carpeta publicada).
+
+## Estructura
+
+```
+├── index.html          Única página de la app
+├── sw.js               Service worker (caché offline; subir CACHE al cambiar assets)
+├── manifest.json       Manifest de la PWA
+├── _headers            Encabezados de seguridad para Netlify
+├── css/styles.css      Design system y estilos de todas las vistas
+├── js/                 Módulos de la app (se cargan en orden desde index.html)
+├── icons/              Logo e íconos de la PWA
+├── img/                Ilustraciones locales
+└── supabase/           Migraciones SQL para ejecutar en el SQL Editor
+```
+
+`index.html`, `sw.js`, `manifest.json` y `_headers` tienen que quedar en la raíz: el service worker sólo controla las rutas que están debajo de su ubicación y Netlify lee `_headers` desde la carpeta publicada.
 
 ## Preparar la base de datos
 
-Antes de usar la versión actualizada, ejecutá `migracion_mejoras.sql` una vez en el SQL Editor del proyecto Supabase. La migración agrega el email de contacto de cada paciente y el historial de cambios de pacientes y turnos.
+Ejecutá una vez, en el SQL Editor del proyecto Supabase y en este orden:
+
+1. `supabase/migracion.sql`: agrega las columnas de pacientes (ausencias, DNI, tratamientos, pagos y odontograma en jsonb).
+2. `supabase/migracion_mejoras.sql`: agrega el email de contacto de cada paciente y el historial de cambios de pacientes y turnos.
 
 El historial registra la fecha, la acción y los nombres de los campos modificados, sin guardar copias de datos clínicos. La tabla aplica RLS y solo permite consultar el historial de la cuenta propietaria. El registro empieza al instalar la migración; no reconstruye cambios anteriores.
 
 La migración activa RLS y configura el acceso a pacientes, turnos y configuración para que cada cuenta solo lea o modifique sus propias filas. También agrega una regla restrictiva que evita que una política permisiva más amplia anule ese aislamiento. La clave publicable del navegador no reemplaza las políticas de RLS.
 Al cerrar sesión también se eliminan de la memoria de la página los datos clínicos cargados.
+
+## Odontograma
+
+- Notación FDI (piezas 11–48 y temporales 51–85), con diagrama de 5 caras por pieza.
+- Convención de colores: rojo para patología o prestación a realizar, azul para prestación existente o realizada.
+- Al registrar un tratamiento con tipo de prestación y pieza (por ejemplo "Extracción 47" o "Resina 25"), el odontograma se actualiza solo.
+- Se guarda en la columna `odontograma` (jsonb) como `{ "16": { "estado": "endodoncia", "caras": { "O": "obturacion" } } }`. El formato anterior (texto por pieza) se sigue leyendo.
 
 ## Recordatorios y exportaciones
 
@@ -26,8 +52,6 @@ Al cerrar sesión también se eliminan de la memoria de la página los datos cl�
 
 ## Ejecución local
 
-Desde la carpeta del proyecto, ejecutá `python -m http.server 8000` y abrí `http://localhost:8000` en el navegador. Para guardar o cargar datos hace falta configurar una cuenta y conexión con el proyecto Supabase correspondiente.
+Desde la carpeta del proyecto, ejecutá `python -m http.server 5500` y abrí `http://localhost:5500` en el navegador. Para guardar o cargar datos hace falta configurar una cuenta y conexión con el proyecto Supabase correspondiente.
 
-## Pruebas
-
-Con el servidor local en marcha, abrí `http://localhost:8000/tests/regression.html`. Las pruebas se ejecutan en el navegador y cubren la protección de CSV, el borrador de email, la validación de horarios duplicados y la limpieza de datos al cerrar sesión.
+Si cambiás archivos de `css/`, `js/`, `icons/` o `img/`, subí la versión de `CACHE` en `sw.js` para que los dispositivos instalados descarguen la versión nueva.

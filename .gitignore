@@ -16,3 +16,6 @@ build/
 
 # Netlify local files
 .netlify/
+
+# Configuración local de Claude Code
+.claude/settings.local.json

@@ -4,7 +4,7 @@
 // Reemplaza el viejo esquema de localStorage. Los datos "planos" de
 // paciente/turno/config viven en columnas normales; los anidados
 // (tratamientos, pagos, odontograma, dias, bloqueados) viven en
-// columnas jsonb (ver migracion_paso7.sql).
+// columnas jsonb (ver supabase/migracion.sql).
 //
 // Convención: en la app (JS) los campos van en camelCase
 // (obraSocial, pacId, esSugerido). En Supabase (Postgres) van en
