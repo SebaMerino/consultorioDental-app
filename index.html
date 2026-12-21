@@ -2,18 +2,21 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#1D9E75">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#17675F">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Consultorio">
+  <meta name="description" content="Gestión odontológica: agenda, pacientes, odontograma y cobros.">
   <title>Consultorio Dental</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="icons/logo.svg">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -25,75 +28,101 @@
 </script>
 <div class="app-shell">
 <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- ============ LOGIN ============ -->
 <div id="auth-screen" class="auth-screen">
-  <div class="auth-card">
-    <div class="auth-brand"><span class="brand-mark" aria-hidden="true">CD</span><strong>Consultorio Dental</strong></div>
-    <div class="auth-title">Ingresá a tu espacio</div>
-    <div class="auth-subtitle">Ingresá tus credenciales o creá una cuenta para comenzar</div>
-    <div class="auth-toggle">
-      <button class="auth-toggle-btn active" id="tab-login" type="button" onclick="showAuthTab('login')">Iniciar sesión</button>
-      <button class="auth-toggle-btn" id="tab-register" type="button" onclick="showAuthTab('register')">Crear cuenta</button>
+  <section class="auth-visual" aria-label="Presentación">
+    <div class="auth-visual-inner">
+      <div class="auth-badge">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M9.1 5.2c2.5 0 4.2 1.4 6.9 1.4s4.4-1.4 6.9-1.4c3.4 0 5.7 2.7 5.7 6.1 0 4.1-2.5 7.2-4.1 10.5-1.1 2.4-1.7 5-3.5 5-.9 0-1.3-1.1-1.7-2.8-.7-2.6-1.3-4.2-3.3-4.2s-2.6 1.6-3.3 4.2c-.4 1.7-.8 2.8-1.7 2.8-1.8 0-2.4-2.6-3.5-5C6 18.5 3.5 15.4 3.5 11.3c0-3.4 2.3-6.1 5.6-6.1Z"/></svg></span>
+        Consultorio Dental
+      </div>
+      <img class="auth-hero" src="img/auth-hero.svg" alt="" width="560" height="420" decoding="async">
+      <div class="auth-copy">
+        <h2>Tu consultorio, en calma y bajo control.</h2>
+        <p>Turnos, fichas clínicas, odontograma y cobros en un solo lugar. Seguro, rápido y disponible incluso sin conexión.</p>
+        <ul class="auth-features">
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z"/></svg>Recordatorios por WhatsApp</li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3c2 0 3 1 5 1s3-1 5-1c2.5 0 4 2 4 4.5 0 3-2 5.5-3 8-.8 2-1.2 5.5-2.6 5.5-1.6 0-1.2-6-3.4-6s-1.8 6-3.4 6C7.2 21 6.8 17.5 6 15.5c-1-2.5-3-5-3-8C3 5 4.5 3 7 3Z"/></svg>Odontograma interactivo</li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6Z"/><path d="m9 12 2 2 4-4"/></svg>Datos privados y protegidos</li>
+        </ul>
+      </div>
     </div>
-    <form id="login-form" onsubmit="event.preventDefault(); login();">
-      <div class="fg">
-        <label for="login-user">Email</label>
-        <input id="login-user" type="email" autocomplete="email" placeholder="tuemail@ejemplo.com" required>
+  </section>
+
+  <section class="auth-panel">
+    <div class="auth-card">
+      <div class="auth-brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M9.1 5.2c2.5 0 4.2 1.4 6.9 1.4s4.4-1.4 6.9-1.4c3.4 0 5.7 2.7 5.7 6.1 0 4.1-2.5 7.2-4.1 10.5-1.1 2.4-1.7 5-3.5 5-.9 0-1.3-1.1-1.7-2.8-.7-2.6-1.3-4.2-3.3-4.2s-2.6 1.6-3.3 4.2c-.4 1.7-.8 2.8-1.7 2.8-1.8 0-2.4-2.6-3.5-5C6 18.5 3.5 15.4 3.5 11.3c0-3.4 2.3-6.1 5.6-6.1Z"/></svg></span><strong>Consultorio Dental</strong></div>
+      <div class="auth-title">Ingresá a tu espacio</div>
+      <div class="auth-subtitle">Ingresá tus credenciales o creá una cuenta para comenzar.</div>
+      <div class="auth-toggle">
+        <button class="auth-toggle-btn active" id="tab-login" type="button" onclick="showAuthTab('login')">Iniciar sesión</button>
+        <button class="auth-toggle-btn" id="tab-register" type="button" onclick="showAuthTab('register')">Crear cuenta</button>
       </div>
-      <div class="fg">
-        <label for="login-pass">Contraseña</label>
-        <div class="password-wrap"><input id="login-pass" type="password" autocomplete="current-password" placeholder="••••••••" required><button class="password-toggle" type="button" onclick="togglePassword('login-pass', this)" aria-label="Mostrar contraseña" title="Mostrar contraseña">◉</button></div>
-      </div>
-      <div id="login-error" class="login-error"></div>
-      <button class="btn btn-green btn-full" type="submit">Ingresar</button>
-      <button class="btn btn-full" type="button" onclick="showAuthTab('forgot')">¿Olvidaste tu contraseña?</button>
-    </form>
-    <form id="register-form" class="hidden-form" onsubmit="event.preventDefault(); register();">
-      <div class="fg">
-        <label for="register-name">Nombre completo</label>
-        <input id="register-name" type="text" autocomplete="name" placeholder="Ej: Nombre Profesional" required>
-      </div>
-      <div class="fg">
-        <label for="register-user">Email</label>
-        <input id="register-user" type="email" autocomplete="email" placeholder="tuemail@ejemplo.com" required>
-      </div>
-      <div class="fg">
-        <label for="register-pass">Contraseña</label>
-        <div class="password-wrap"><input id="register-pass" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres" required><button class="password-toggle" type="button" onclick="togglePassword('register-pass', this)" aria-label="Mostrar contraseña" title="Mostrar contraseña">◉</button></div>
-      </div>
-      <div id="register-error" class="login-error"></div>
-      <button class="btn btn-green btn-full" type="submit">Crear cuenta</button>
-    </form>
-  </div>
-  <div id="forgot-card" class="auth-card hidden-form">
-    <div class="auth-title">Recuperar contraseña</div>
-    <div class="auth-subtitle">Ingresá el email de tu cuenta y te enviaremos un enlace para crear una nueva contraseña</div>
-    <form id="forgot-form" onsubmit="event.preventDefault(); sendPasswordReset();">
-      <div class="fg">
-        <label for="forgot-user">Email de tu cuenta</label>
-        <input id="forgot-user" type="email" autocomplete="email" placeholder="tuemail@ejemplo.com" required>
-      </div>
-      <div id="forgot-error" class="login-error"></div>
-      <button class="btn btn-green btn-full" type="submit">Enviar enlace</button>
-      <button class="btn btn-full" type="button" onclick="showAuthTab('login')">Volver a iniciar sesión</button>
-    </form>
-  </div>
-  <div id="reset-card" class="auth-card hidden-form">
-    <div class="auth-title">Nueva contraseña</div>
-    <div class="auth-subtitle">Elegí una contraseña nueva para volver a ingresar al consultorio</div>
-    <form id="reset-form" onsubmit="event.preventDefault(); updatePassword();">
-      <div class="fg">
-        <label for="reset-pass">Nueva contraseña</label>
-        <div class="password-wrap"><input id="reset-pass" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres" minlength="6" required><button class="password-toggle" type="button" onclick="togglePassword('reset-pass', this)" aria-label="Mostrar contraseña" title="Mostrar contraseña">◉</button></div>
-      </div>
-      <div class="fg">
-        <label for="reset-pass-confirm">Repetir contraseña</label>
-        <div class="password-wrap"><input id="reset-pass-confirm" type="password" autocomplete="new-password" placeholder="Repetí la contraseña" minlength="6" required><button class="password-toggle" type="button" onclick="togglePassword('reset-pass-confirm', this)" aria-label="Mostrar contraseña" title="Mostrar contraseña">◉</button></div>
-      </div>
-      <div id="reset-error" class="login-error"></div>
-      <button class="btn btn-green btn-full" type="submit">Guardar nueva contraseña</button>
-    </form>
-  </div>
+      <form id="login-form" onsubmit="event.preventDefault(); login();">
+        <div class="fg">
+          <label for="login-user">Email</label>
+          <input id="login-user" type="email" autocomplete="email" placeholder="tuemail@ejemplo.com" required>
+        </div>
+        <div class="fg">
+          <label for="login-pass">Contraseña</label>
+          <div class="password-wrap"><input id="login-pass" type="password" autocomplete="current-password" placeholder="••••••••" required><button class="password-toggle" type="button" onclick="togglePassword('login-pass', this)" aria-label="Mostrar contraseña" title="Mostrar contraseña">◉</button></div>
+        </div>
+        <div id="login-error" class="login-error"></div>
+        <button class="btn btn-green btn-full" type="submit">Ingresar</button>
+        <button class="btn btn-full" type="button" onclick="showAuthTab('forgot')">¿Olvidaste tu contraseña?</button>
+      </form>
+      <form id="register-form" class="hidden-form" onsubmit="event.preventDefault(); register();">
+        <div class="fg">
+          <label for="register-name">Nombre completo</label>
+          <input id="register-name" type="text" autocomplete="name" placeholder="Ej: Nombre Profesional" required>
+        </div>
+        <div class="fg">
+          <label for="register-user">Email</label>
+          <input id="register-user" type="email" autocomplete="email" placeholder="tuemail@ejemplo.com" required>
+        </div>
+        <div class="fg">
+          <label for="register-pass">Contraseña</label>
+          <div class="password-wrap"><input id="register-pass" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres" required><button class="password-toggle" type="button" onclick="togglePassword('register-pass', this)" aria-label="Mostrar contraseña" title="Mostrar contraseña">◉</button></div>
+        </div>
+        <div id="register-error" class="login-error"></div>
+        <button class="btn btn-green btn-full" type="submit">Crear cuenta</button>
+      </form>
+    </div>
+    <div id="forgot-card" class="auth-card hidden-form">
+      <div class="auth-title">Recuperar contraseña</div>
+      <div class="auth-subtitle">Ingresá el email de tu cuenta y te enviaremos un enlace para crear una nueva contraseña.</div>
+      <form id="forgot-form" onsubmit="event.preventDefault(); sendPasswordReset();">
+        <div class="fg">
+          <label for="forgot-user">Email de tu cuenta</label>
+          <input id="forgot-user" type="email" autocomplete="email" placeholder="tuemail@ejemplo.com" required>
+        </div>
+        <div id="forgot-error" class="login-error"></div>
+        <button class="btn btn-green btn-full" type="submit">Enviar enlace</button>
+        <button class="btn btn-full" type="button" onclick="showAuthTab('login')">Volver a iniciar sesión</button>
+      </form>
+    </div>
+    <div id="reset-card" class="auth-card hidden-form">
+      <div class="auth-title">Nueva contraseña</div>
+      <div class="auth-subtitle">Elegí una contraseña nueva para volver a ingresar al consultorio.</div>
+      <form id="reset-form" onsubmit="event.preventDefault(); updatePassword();">
+        <div class="fg">
+          <label for="reset-pass">Nueva contraseña</label>
+          <div class="password-wrap"><input id="reset-pass" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres" minlength="6" required><button class="password-toggle" type="button" onclick="togglePassword('reset-pass', this)" aria-label="Mostrar contraseña" title="Mostrar contraseña">◉</button></div>
+        </div>
+        <div class="fg">
+          <label for="reset-pass-confirm">Repetir contraseña</label>
+          <div class="password-wrap"><input id="reset-pass-confirm" type="password" autocomplete="new-password" placeholder="Repetí la contraseña" minlength="6" required><button class="password-toggle" type="button" onclick="togglePassword('reset-pass-confirm', this)" aria-label="Mostrar contraseña" title="Mostrar contraseña">◉</button></div>
+        </div>
+        <div id="reset-error" class="login-error"></div>
+        <button class="btn btn-green btn-full" type="submit">Guardar nueva contraseña</button>
+      </form>
+    </div>
+    <p class="auth-footnote"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Conexión cifrada · Tus datos son sólo tuyos</p>
+  </section>
 </div>
+
+<!-- ============ APP ============ -->
 <div id="app-shell" style="display:none">
 <a class="skip-link" href="#app-main-content">Saltar al contenido</a>
 <div class="app-layout">
@@ -105,176 +134,228 @@
     </a>
     <div class="sidebar-title">Espacio de trabajo</div>
     <nav class="nav" aria-label="Navegación principal">
-      <button class="nav-btn active" aria-current="page" onclick="goTab('agenda')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16" rx="2"></rect><path d="M9 4.5V3h6v1.5M8.5 10h7M8.5 14h7M8.5 18h4"></path></svg></span>Agenda</button>
-      <button class="nav-btn" onclick="goTab('calendario')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="15" rx="2"></rect><path d="M8 3.5v4M16 3.5v4M4 9.5h16M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"></path></svg></span>Calendario</button>
-      <button class="nav-btn" onclick="goTab('pacientes')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"></path><circle cx="10" cy="8" r="3.5"></circle><path d="M16 4.8a3.5 3.5 0 0 1 0 6.8M17 15h.5a3.5 3.5 0 0 1 3.5 3.5V20"></path></svg></span>Pacientes</button>
-      <button class="nav-btn" onclick="goTab('dashboard')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V11h4v9M10 20V5h4v15M16 20v-7h4v7M3 20.5h18"></path></svg></span>Estadísticas</button>
-      <button class="nav-btn" onclick="goTab('alertas')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></svg></span>Alertas</button>
+      <button class="nav-btn active" aria-current="page" onclick="goTab('agenda')" title="Agenda"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg></span>Agenda</button>
+      <button class="nav-btn" onclick="goTab('calendario')" title="Calendario"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M8 3v4M16 3v4M3.5 10h17M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"></path></svg></span>Calendario</button>
+      <button class="nav-btn" onclick="goTab('pacientes')" title="Pacientes"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"></path><circle cx="10" cy="8" r="3.5"></circle><path d="M17 4.8a3.5 3.5 0 0 1 0 6.4M20.5 20v-1.5a3.5 3.5 0 0 0-2.5-3.35"></path></svg></span>Pacientes</button>
+      <button class="nav-btn" onclick="goTab('dashboard')" title="Estadísticas"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 20.5h17"></path><rect x="5" y="11" width="3.5" height="7" rx="1"></rect><rect x="10.25" y="5" width="3.5" height="13" rx="1"></rect><rect x="15.5" y="13.5" width="3.5" height="4.5" rx="1"></rect></svg></span>Estadísticas</button>
+      <button class="nav-btn" onclick="goTab('alertas')" title="Alertas"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8.5a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15 6 8.5"></path><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"></path></svg></span>Alertas</button>
     </nav>
-    <div class="sidebar-footer"><span class="status-dot"></span>Espacio privado</div>
+    <div class="sidebar-footer"><span class="status-dot" aria-hidden="true"></span>Espacio privado · sincronizado</div>
   </aside>
 <main class="app-main" id="app-main-content" tabindex="-1">
 <header class="hdr">
   <div class="hdr-left">
     <div class="hdr-title">
-      <button class="menu-btn" id="menu-btn" onclick="toggleMenu()" aria-label="Abrir menú" aria-expanded="false">☰</button>
+      <button class="menu-btn" id="menu-btn" onclick="toggleMenu()" aria-label="Abrir menú" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <span class="brand-mark hdr-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M9.1 5.2c2.5 0 4.2 1.4 6.9 1.4s4.4-1.4 6.9-1.4c3.4 0 5.7 2.7 5.7 6.1 0 4.1-2.5 7.2-4.1 10.5-1.1 2.4-1.7 5-3.5 5-.9 0-1.3-1.1-1.7-2.8-.7-2.6-1.3-4.2-3.3-4.2s-2.6 1.6-3.3 4.2c-.4 1.7-.8 2.8-1.7 2.8-1.8 0-2.4-2.6-3.5-5C6 18.5 3.5 15.4 3.5 11.3c0-3.4 2.3-6.1 5.6-6.1Z"/></svg></span>
       <span id="hdr-page-title">Agenda</span>
     </div>
     <div class="hdr-meta">
       <span class="hdr-user" id="hdr-user"></span>
-      <span class="hdr-dot">•</span>
+      <span class="hdr-dot" aria-hidden="true">•</span>
       <span class="hdr-sub" id="hdr-fecha"></span>
     </div>
   </div>
   <div class="hdr-actions">
     <button class="hdr-btn hdr-btn-secondary theme-toggle" id="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Cambiar tema" title="Cambiar tema">☾</button>
-    <button class="hdr-btn" id="hdr-btn" onclick="abrirModal('turno')">+ Turno</button>
-    <button class="hdr-btn hdr-btn-secondary" id="hdr-logout" onclick="logout()">Salir</button>
+    <button class="hdr-btn" id="hdr-btn" data-icon="plus" onclick="abrirModal('turno')">Nuevo turno</button>
+    <button class="hdr-btn hdr-btn-secondary" id="hdr-logout" onclick="logout()" title="Cerrar sesión" aria-label="Cerrar sesión"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="label">Salir</span></button>
   </div>
 </header>
 
+<!-- ============ AGENDA ============ -->
 <div id="v-agenda" class="view active">
   <div class="view-heading">
-    <div><span class="eyebrow">OPERACIÓN DIARIA</span><h1>Agenda</h1><p>Organizá los turnos y el seguimiento de tus pacientes.</p></div>
-    <button class="btn btn-secondary" type="button" onclick="exportarTurnosCSV()">Exportar turnos</button>
+    <div><span class="eyebrow">Operación diaria</span><h1>Agenda</h1><p>Organizá los turnos y el seguimiento de tus pacientes.</p></div>
+    <button class="btn btn-secondary" type="button" onclick="exportarTurnosCSV()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Exportar turnos</button>
   </div>
   <div class="agenda-filters">
-    <label class="filter-search" for="agenda-buscar"><span aria-hidden="true">⌕</span><input id="agenda-buscar" type="search" placeholder="Buscar paciente o motivo" oninput="renderAgenda()"></label>
+    <label class="filter-search" for="agenda-buscar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="agenda-buscar" type="search" placeholder="Buscar paciente o motivo" oninput="renderAgenda()"></label>
     <label class="filter-select" for="agenda-estado"><span>Estado</span><select id="agenda-estado" onchange="renderAgenda()"><option value="todos">Todos</option><option value="activo">Activos</option><option value="confirmado">Confirmados</option><option value="pendiente">Sin confirmar</option><option value="cancelado">Cancelados</option><option value="ausente">Ausencias</option></select></label>
   </div>
   <div id="install-banner" class="install-banner">
-    <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--green-dark)">Instalá la app</div><div style="font-size:12px;color:var(--text2)">Tocá para agregar al inicio</div></div>
-    <button id="btn-install" class="btn btn-green" style="font-size:12px;padding:6px 12px">Instalar</button>
+    <span class="install-banner-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3M10.5 18.5h3"/></svg></span>
+    <div class="install-banner-text"><strong>Instalá la app</strong><span>Agregala a tu inicio y usala aunque no tengas conexión.</span></div>
+    <button id="btn-install" class="btn btn-green">Instalar</button>
   </div>
   <div class="stats">
-    <div class="stat"><div class="stat-n" id="s-hoy">0</div><div class="stat-l">Turnos hoy</div></div>
-    <div class="stat"><div class="stat-n" id="s-sem">0</div><div class="stat-l">Esta semana</div></div>
+    <div class="stat stat--teal">
+      <div class="stat-top"><span class="stat-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span></div>
+      <div class="stat-n" id="s-hoy">0</div><div class="stat-l">Turnos hoy</div>
+    </div>
+    <div class="stat stat--sage">
+      <div class="stat-top"><span class="stat-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14.5l2.5 2.5 5-5"/></svg></span></div>
+      <div class="stat-n" id="s-sem">0</div><div class="stat-l">Próximos 7 días</div>
+    </div>
   </div>
   <div id="ausencias-alerta"></div>
-  <div class="sec">Hoy</div><div id="lista-hoy"></div>
-  <div class="sec">Próximos 7 días</div><div id="lista-prox"></div>
+  <div class="sec"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Hoy</div><div id="lista-hoy"></div>
+  <div class="sec"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Próximos 7 días</div><div id="lista-prox"></div>
 </div>
 
+<!-- ============ CALENDARIO ============ -->
 <div id="v-calendario" class="view">
   <div class="view-heading">
-    <div><span class="eyebrow">PLANIFICACIÓN</span><h1>Calendario</h1><p>Consultá turnos y disponibilidad del consultorio.</p></div>
+    <div><span class="eyebrow">Planificación</span><h1>Calendario</h1><p>Consultá turnos y disponibilidad del consultorio.</p></div>
   </div>
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-    <button class="btn" onclick="calNav(-1)" style="font-size:18px;padding:6px 14px">‹</button>
-    <span style="font-size:16px;font-weight:600" id="cal-tit"></span>
-    <button class="btn" onclick="calNav(1)" style="font-size:18px;padding:6px 14px">›</button>
+  <div class="cal-layout">
+    <section class="panel">
+      <div class="cal-nav">
+        <button class="icon-btn" type="button" onclick="calNav(-1)" aria-label="Mes anterior"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <span class="cal-title" id="cal-tit" aria-live="polite"></span>
+        <button class="icon-btn" type="button" onclick="calNav(1)" aria-label="Mes siguiente"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
+      <div class="cal-labels" id="cal-labels"></div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-legend" aria-hidden="true">
+        <span><i class="lg-dot"></i>Con turnos</span>
+        <span><i class="lg-today"></i>Hoy</span>
+        <span><i class="lg-bloq"></i>No laborable / bloqueado</span>
+      </div>
+    </section>
+    <div id="cal-detalle" class="cal-detail"></div>
   </div>
-  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px" id="cal-labels"></div>
-  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:2px" id="cal-grid"></div>
-  <div id="cal-detalle" style="margin-top:14px"></div>
 </div>
 
+<!-- ============ PACIENTES ============ -->
 <div id="v-pacientes" class="view">
   <div class="view-heading">
-    <div><span class="eyebrow">REGISTROS</span><h1>Pacientes</h1><p>Datos de contacto e información de cada paciente.</p></div>
-    <div class="heading-actions"><button class="btn btn-secondary" type="button" onclick="exportarPacientesCSV()">Exportar CSV</button><button class="btn btn-green" type="button" onclick="abrirModal('paciente')">Nuevo paciente</button></div>
+    <div><span class="eyebrow">Registros</span><h1>Pacientes</h1><p>Datos de contacto e información clínica de cada paciente.</p></div>
+    <div class="heading-actions">
+      <button class="btn btn-secondary" type="button" onclick="exportarPacientesCSV()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Exportar CSV</button>
+      <button class="btn btn-green" type="button" onclick="abrirModal('paciente')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 3 18.5V20"/><circle cx="9" cy="8" r="3.5"/><path d="M19 8v6M16 11h6"/></svg>Nuevo paciente</button>
+    </div>
   </div>
-  <div class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="buscar" type="search" aria-label="Buscar pacientes" placeholder="Nombre, teléfono, email o DNI..." oninput="renderPacientes()"></div>
+  <div class="search-wrap"><span class="search-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input id="buscar" type="search" aria-label="Buscar pacientes" placeholder="Buscar por nombre, teléfono, email o DNI…" oninput="renderPacientes()"></div>
   <div id="lista-pacientes"></div>
 </div>
 
+<!-- ============ ESTADÍSTICAS ============ -->
 <div id="v-dashboard" class="view">
   <div class="view-heading">
-    <div><span class="eyebrow">RENDIMIENTO</span><h1>Estadísticas</h1><p>Un resumen de turnos, ingresos y tratamientos.</p></div>
-  </div>
-  <div class="sec" style="margin-top:0">Este mes</div>
-  <div class="stats">
-    <div class="stat"><div class="stat-n" id="d-turnos">0</div><div class="stat-l">Turnos</div></div>
-    <div class="stat"><div class="stat-n" id="d-ingresos" style="font-size:18px">$0</div><div class="stat-l">Ingresos</div></div>
+    <div><span class="eyebrow">Rendimiento</span><h1>Estadísticas</h1><p>Centro de control clínico: turnos, ingresos y tratamientos del mes.</p></div>
   </div>
   <div class="stats">
-    <div class="stat"><div class="stat-n" id="d-cancelados">0</div><div class="stat-l">Cancelados</div></div>
-    <div class="stat"><div class="stat-n" id="d-ausentes">0</div><div class="stat-l">Ausencias</div></div>
+    <div class="stat stat--teal">
+      <div class="stat-top"><span class="stat-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M8.5 15l2.5 2.5 4.5-4.5"/></svg></span><span class="stat-trend" id="d-turnos-trend"></span></div>
+      <div class="stat-n" id="d-turnos">0</div><div class="stat-l">Turnos del mes</div>
+    </div>
+    <div class="stat stat--sage">
+      <div class="stat-top"><span class="stat-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></span><span class="stat-trend" id="d-ingresos-trend"></span></div>
+      <div class="stat-n stat-n--money num" id="d-ingresos">$0</div><div class="stat-l">Ingresos cobrados</div>
+    </div>
+    <div class="stat stat--warn">
+      <div class="stat-top"><span class="stat-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M10 13.5l4 4M14 13.5l-4 4"/></svg></span><span class="stat-trend" id="d-cancelados-trend"></span></div>
+      <div class="stat-n" id="d-cancelados">0</div><div class="stat-l">Cancelados</div>
+    </div>
+    <div class="stat stat--danger">
+      <div class="stat-top"><span class="stat-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 3 18.5V20"/><circle cx="9" cy="8" r="3.5"/><path d="m17 8 4 4M21 8l-4 4"/></svg></span></div>
+      <div class="stat-n" id="d-ausentes">0</div><div class="stat-l">Ausencias<small>acumuladas</small></div>
+    </div>
   </div>
-  <div class="sec">Turnos últimos 6 meses</div>
-  <div class="card" style="padding:16px"><div class="chart-bar-wrap" id="chart-turnos"></div></div>
-  <div class="sec">Ingresos últimos 6 meses</div>
-  <div class="card" style="padding:16px"><div class="chart-bar-wrap" id="chart-ingresos"></div></div>
-  <div class="sec">Tratamientos más frecuentes</div><div id="d-tratamientos"></div>
-  <div class="sec">Deudas pendientes</div><div id="d-deudas"></div>
+  <div class="dash-grid">
+    <section class="panel">
+      <header class="panel-head"><h2><span class="panel-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><rect x="5" y="11" width="3.5" height="7" rx="1"/><rect x="10.25" y="5" width="3.5" height="13" rx="1"/><rect x="15.5" y="13.5" width="3.5" height="4.5" rx="1"/></svg></span>Turnos</h2><span>Últimos 6 meses</span></header>
+      <div class="chart-bar-wrap" id="chart-turnos"></div>
+    </section>
+    <section class="panel">
+      <header class="panel-head"><h2><span class="panel-ico is-info" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8M14 7h7v7"/></svg></span>Ingresos</h2><span>Últimos 6 meses</span></header>
+      <div class="chart-bar-wrap" id="chart-ingresos"></div>
+    </section>
+    <section class="panel">
+      <header class="panel-head"><h2><span class="panel-ico is-violet" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span>Tratamientos más frecuentes</h2></header>
+      <div id="d-tratamientos"></div>
+    </section>
+    <section class="panel">
+      <header class="panel-head"><h2><span class="panel-ico is-danger" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 15h2"/></svg></span>Deudas pendientes</h2></header>
+      <div id="d-deudas"></div>
+    </section>
+  </div>
 </div>
 
+<!-- ============ ALERTAS ============ -->
 <div id="v-alertas" class="view">
   <div class="view-heading">
-    <div><span class="eyebrow">SEGUIMIENTO</span><h1>Alertas</h1><p>Revisá confirmaciones, inasistencias y tareas pendientes.</p></div>
+    <div><span class="eyebrow">Seguimiento</span><h1>Alertas</h1><p>Revisá confirmaciones, inasistencias y tareas pendientes.</p></div>
   </div>
-  <div class="sec" style="margin-top:0">Turnos de hoy</div><div id="alerta-hoy"></div>
-  <div class="sec">Confirmaciones pendientes (en 2 días)</div><div id="alerta-confirm"></div>
-  <div class="sec">Pacientes con ausencias reiteradas</div><div id="alerta-ausencias"></div>
+  <div class="sec" style="margin-top:0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Turnos de hoy</div><div id="alerta-hoy"></div>
+  <div class="sec"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z"/></svg>Confirmaciones pendientes (en 2 días)</div><div id="alerta-confirm"></div>
+  <div class="sec"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>Pacientes con ausencias reiteradas</div><div id="alerta-ausencias"></div>
 </div>
 </main><!-- /app-main-content -->
 </div><!-- /app-layout -->
 
 <!-- MODAL TURNO -->
-<div class="modal-bg" id="m-turno"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-turno-title">
+<div class="modal-bg" id="m-turno"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-turno-title" tabindex="-1">
   <div class="modal-handle"></div>
   <div class="modal-scroll">
-  <div class="modal-title" id="modal-turno-title">Nuevo turno</div>
-  <div class="fg"><label>Paciente *</label><select id="f-pac" onchange="onPacChange()"><option value="">— Seleccionar —</option></select></div>
+  <div class="modal-title"><span class="modal-title-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13v5M9.5 15.5h5"/></svg></span><span id="modal-turno-title">Nuevo turno</span></div>
+  <div class="fg"><label for="f-pac">Paciente *</label><select id="f-pac" onchange="onPacChange()"><option value="">— Seleccionar —</option></select></div>
   <div id="turno-pac-existente">
-    <div class="fg"><label>Teléfono WhatsApp *</label><input id="f-tel" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="2615551234"></div>
+    <div class="fg"><label for="f-tel">Teléfono WhatsApp *</label><input id="f-tel" class="num" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="2615551234"></div>
   </div>
   <div id="turno-pac-nuevo" style="display:none">
-    <div class="card" style="background:var(--green-light);border-color:var(--green-mid);padding:10px 12px;margin-bottom:12px">
-      <div style="font-size:12px;color:var(--green-dark);font-weight:500">✨ Se creará un paciente nuevo con estos datos</div>
-    </div>
-    <div class="fg"><label>Nombre completo *</label><input id="tn-nombre" type="text" placeholder="Ej: María González"></div>
-    <div class="fg"><label>DNI</label><input id="tn-dni" type="text" inputmode="numeric" maxlength="8" placeholder="Ej: 30123456"></div>
-    <div class="fg"><label>Teléfono WhatsApp *</label><input id="tn-tel" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="2615551234"></div>
+    <div class="new-patient-note"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8Z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7Z"/></svg>Se creará un paciente nuevo con estos datos</div>
+    <div class="fg"><label for="tn-nombre">Nombre completo *</label><input id="tn-nombre" type="text" placeholder="Ej: María González"></div>
+    <div class="fg"><label for="tn-dni">DNI</label><input id="tn-dni" class="num" type="text" inputmode="numeric" maxlength="8" placeholder="Ej: 30123456"></div>
+    <div class="fg"><label for="tn-tel">Teléfono WhatsApp *</label><input id="tn-tel" class="num" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="2615551234"></div>
     <div class="fg"><label for="tn-email">Email para recordatorios</label><input id="tn-email" type="email" autocomplete="email" placeholder="paciente@ejemplo.com"></div>
-    <div class="fg"><label>Fecha de nacimiento</label><input id="tn-nac" type="date" min="1900-01-01"></div>
-    <div class="fg"><label>Obra Social</label><input id="tn-os" type="text" placeholder="Ej: OSDE, PAMI, Particular..."></div>
-    <div class="fg"><label>Observaciones (alergias, medicación...)</label><textarea id="tn-obs" placeholder="Ej: Alergia a penicilina..."></textarea></div>
+    <div class="fg"><label for="tn-nac">Fecha de nacimiento</label><input id="tn-nac" type="date" min="1900-01-01"></div>
+    <div class="fg"><label for="tn-os">Obra Social</label><input id="tn-os" type="text" placeholder="Ej: OSDE, PAMI, Particular..."></div>
+    <div class="fg"><label for="tn-obs">Observaciones (alergias, medicación...)</label><textarea id="tn-obs" placeholder="Ej: Alergia a penicilina..."></textarea></div>
   </div>
   <div class="fg-row">
-    <div class="fg"><label>Fecha *</label><input id="f-fecha" type="date"></div>
-    <div class="fg"><label>Hora *</label><input id="f-hora" type="time"></div>
+    <div class="fg"><label for="f-fecha">Fecha *</label><input id="f-fecha" type="date"></div>
+    <div class="fg"><label for="f-hora">Hora *</label><input id="f-hora" class="num" type="time"></div>
   </div>
-  <div class="fg"><label>Motivo</label><input id="f-motivo" type="text" placeholder="Limpieza, extracción..."></div>
-  <div class="fg"><label>Turno recurrente</label>
+  <div class="fg"><label for="f-motivo">Motivo</label><input id="f-motivo" type="text" placeholder="Limpieza, extracción..."></div>
+  <div class="fg"><label for="f-recurrente">Turno recurrente</label>
     <select id="f-recurrente"><option value="">No</option><option value="1m">Cada 1 mes</option><option value="3m">Cada 3 meses</option><option value="6m">Cada 6 meses</option><option value="1a">Cada 1 año</option></select>
   </div>
   <div class="form-hint">Completá paciente, fecha y hora para agendar el turno.</div>
   <button class="btn btn-green btn-full" id="btn-guardar-turno" onclick="guardarTurno()">Guardar turno</button>
-  <button class="btn btn-full" style="background:var(--bg)" onclick="cerrarModal('m-turno')">Cancelar</button>
+  <button class="btn btn-full" onclick="cerrarModal('m-turno')">Cancelar</button>
   </div>
 </div></div>
 
 
 <!-- MODAL PACIENTE  -->
-<div class="modal-bg" id="m-paciente"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-paciente-title">
+<div class="modal-bg" id="m-paciente"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-paciente-title" tabindex="-1">
   <div class="modal-handle"></div>
   <div class="modal-scroll">
-  <div class="modal-title" id="modal-paciente-title">Nuevo paciente</div>
-  <div class="fg"><label>Nombre completo *</label><input id="np-nombre" type="text" placeholder="Ej: María González"></div>
-  <div class="fg"><label>DNI</label><input id="np-dni" type="text" inputmode="numeric" maxlength="8" placeholder="Ej: 30123456"></div>
-  <div class="fg"><label>Teléfono WhatsApp *</label><input id="np-tel" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="2615551234"></div>
+  <div class="modal-title"><span class="modal-title-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 3 18.5V20"/><circle cx="9" cy="8" r="3.5"/><path d="M19 8v6M16 11h6"/></svg></span><span id="modal-paciente-title">Nuevo paciente</span></div>
+  <div class="fg"><label for="np-nombre">Nombre completo *</label><input id="np-nombre" type="text" placeholder="Ej: María González"></div>
+  <div class="fg-row">
+    <div class="fg"><label for="np-dni">DNI</label><input id="np-dni" class="num" type="text" inputmode="numeric" maxlength="8" placeholder="Ej: 30123456"></div>
+    <div class="fg"><label for="np-tel">Teléfono WhatsApp *</label><input id="np-tel" class="num" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="2615551234"></div>
+  </div>
   <div class="fg"><label for="np-email">Email para recordatorios</label><input id="np-email" type="email" autocomplete="email" placeholder="paciente@ejemplo.com"></div>
-  <div class="fg"><label>Fecha de nacimiento</label><input id="np-nac" type="date" min="1900-01-01"></div>
-  <div class="fg"><label>Obra Social</label><input id="np-os" type="text" placeholder="Ej: OSDE, PAMI, Particular..."></div>
-  <div class="fg"><label>Observaciones (alergias, medicación...)</label><textarea id="np-obs" placeholder="Ej: Alergia a penicilina..."></textarea></div>
+  <div class="fg-row">
+    <div class="fg"><label for="np-nac">Fecha de nacimiento</label><input id="np-nac" type="date" min="1900-01-01"></div>
+    <div class="fg"><label for="np-os">Obra Social</label><input id="np-os" type="text" placeholder="Ej: OSDE, PAMI, Particular..."></div>
+  </div>
+  <div class="fg"><label for="np-obs">Observaciones (alergias, medicación...)</label><textarea id="np-obs" placeholder="Ej: Alergia a penicilina..."></textarea></div>
   <div class="form-hint">El DNI es opcional. Si lo cargás, debe tener entre 7 y 8 dígitos.</div>
   <button class="btn btn-green btn-full" id="btn-guardar-paciente" onclick="guardarPaciente()">Guardar paciente</button>
-  <button class="btn btn-full" style="background:var(--bg)" onclick="cerrarModal('m-paciente')">Cancelar</button>
+  <button class="btn btn-full" onclick="cerrarModal('m-paciente')">Cancelar</button>
   </div>
 </div></div>
 
 <!-- MODAL DETALLE PACIENTE -->
-<div class="modal-bg" id="m-detalle"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dp-nombre">
+<div class="modal-bg" id="m-detalle"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dp-nombre" tabindex="-1">
   <div class="modal-handle"></div>
   <div class="modal-scroll">
-  <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-    <div class="avatar" id="dp-avatar" style="width:52px;height:52px;font-size:16px"></div>
-    <div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600;overflow-wrap:anywhere" id="dp-nombre"></div><div style="font-size:13px;color:var(--text2)" id="dp-tel"></div></div>
+  <div class="patient-hero">
+    <div class="avatar avatar-lg" id="dp-avatar"></div>
+    <div class="patient-hero-info">
+      <div class="patient-hero-label">Ficha clínica</div>
+      <div class="patient-hero-name" id="dp-nombre"></div>
+      <div class="patient-hero-tel num" id="dp-tel"></div>
+    </div>
     <div id="dp-ausencias-badge"></div>
   </div>
   <div id="dp-obs-wrap"></div>
-  <div class="modal-tabs">
+  <div class="modal-tabs" role="tablist" aria-label="Secciones de la ficha">
     <button class="modal-tab active" onclick="switchDetTab('datos')">Datos</button>
     <button class="modal-tab" onclick="switchDetTab('odonto')">Odontograma</button>
     <button class="modal-tab" onclick="switchDetTab('trats')">Tratamientos</button>
@@ -285,92 +366,146 @@
   <div id="det-datos">
   </div>
   <div id="det-odonto" style="display:none">
-    <div class="odonto-wrap">
-      <div class="odonto-legend">
-        <div class="odonto-legend-item"><div class="odonto-legend-dot" style="background:#FEF3C7;border:1px solid #F59E0B"></div>Caries</div>
-        <div class="odonto-legend-item"><div class="odonto-legend-dot" style="background:var(--green-light);border:1px solid var(--green)"></div>Tratado</div>
-        <div class="odonto-legend-item"><div class="odonto-legend-dot" style="background:var(--red-light);border:1px solid var(--red)"></div>Extrac.</div>
-        <div class="odonto-legend-item"><div class="odonto-legend-dot" style="background:var(--purple-light);border:1px solid var(--purple)"></div>Corona</div>
-        <div class="odonto-legend-item"><div class="odonto-legend-dot" style="background:#F3F4F6;border:1px solid #9CA3AF"></div>Ausente</div>
+    <div class="odonto-wrap" data-tool="cara">
+      <div class="odg-toolbar" role="toolbar" aria-label="Herramientas del odontograma">
+        <div class="odg-group">
+          <span class="odg-group-label">Caras</span>
+          <div class="odonto-selector">
+            <button type="button" class="odonto-opt opt-caries active-opt" aria-pressed="true" onclick="setEstado('caries')"><span class="opt-swatch sw-rojo" aria-hidden="true"></span>Caries</button>
+            <button type="button" class="odonto-opt opt-obturacion" aria-pressed="false" onclick="setEstado('obturacion')"><span class="opt-swatch sw-azul" aria-hidden="true"></span>Obturación</button>
+            <button type="button" class="odonto-opt opt-sellante" aria-pressed="false" onclick="setEstado('sellante')"><span class="opt-swatch sw-azul-soft" aria-hidden="true"></span>Sellante</button>
+          </div>
+        </div>
+        <div class="odg-group">
+          <span class="odg-group-label">Pieza completa</span>
+          <div class="odonto-selector">
+            <button type="button" class="odonto-opt opt-extraccion" aria-pressed="false" onclick="setEstado('extraccion')"><svg class="ico od-ico-rojo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Extracción ind.</button>
+            <button type="button" class="odonto-opt opt-ausente" aria-pressed="false" onclick="setEstado('ausente')"><svg class="ico od-ico-azul" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Ausente</button>
+            <button type="button" class="odonto-opt opt-endodoncia" aria-pressed="false" onclick="setEstado('endodoncia')"><svg class="ico od-ico-azul" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/></svg>Endodoncia</button>
+            <button type="button" class="odonto-opt opt-corona" aria-pressed="false" onclick="setEstado('corona')"><svg class="ico od-ico-azul" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>Corona</button>
+            <button type="button" class="odonto-opt opt-implante" aria-pressed="false" onclick="setEstado('implante')"><svg class="ico od-ico-azul" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6M8.5 8h7M9 12h6M9.5 16h5M12 16v4"/></svg>Implante</button>
+            <button type="button" class="odonto-opt opt-sano" aria-pressed="false" onclick="setEstado('sano')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4-4L14 6l4 4-7 7M11 21h10M9 8l7 7"/></svg>Borrar</button>
+          </div>
+        </div>
       </div>
-      <div class="odonto-row" id="od-sup-der"></div>
-      <div class="odonto-divisor">── Superior ──</div>
-      <div class="odonto-row" id="od-sup-izq"></div>
-      <div style="height:8px"></div>
-      <div class="odonto-row" id="od-inf-izq"></div>
-      <div class="odonto-divisor">── Inferior ──</div>
-      <div class="odonto-row" id="od-inf-der"></div>
-      <div class="sec" style="margin-top:12px">Marcar diente como:</div>
-      <div class="odonto-selector">
-        <div class="odonto-opt opt-sano active-opt" onclick="setEstado('sano')">⚪ Sano</div>
-        <div class="odonto-opt opt-caries" onclick="setEstado('caries')">🟡 Caries</div>
-        <div class="odonto-opt opt-tratado" onclick="setEstado('tratado')">✅ Tratado</div>
-        <div class="odonto-opt opt-extraccion" onclick="setEstado('extraccion')">🔴 Extrac.</div>
-        <div class="odonto-opt opt-corona" onclick="setEstado('corona')">👑 Corona</div>
-        <div class="odonto-opt opt-ausente" onclick="setEstado('ausente')">❌ Ausente</div>
+
+      <div class="odg-legend">
+        <span><i class="dot-rojo"></i>Rojo: patología / a realizar</span>
+        <span><i class="dot-azul"></i>Azul: existente / realizado</span>
+        <label class="odg-switch"><input type="checkbox" id="odg-temp-toggle" onchange="toggleTemporales(this.checked)"><span>Dentición temporal</span></label>
       </div>
-      <div style="font-size:11px;color:var(--text3);margin-top:8px;text-align:center">Seleccioná un estado y tocá el diente</div>
+
+      <div class="odg-chart">
+        <div class="odg-sides" aria-hidden="true"><span>Derecha del paciente</span><span>Izquierda del paciente</span></div>
+        <div class="odg-arcada">
+          <div class="odonto-row odg-quad" id="od-sup-der" data-label="Q1 · Sup. derecho"></div>
+          <div class="odg-midline" aria-hidden="true"></div>
+          <div class="odonto-row odg-quad" id="od-sup-izq" data-label="Q2 · Sup. izquierdo"></div>
+        </div>
+        <div id="odg-temporales" class="odg-temporales" hidden>
+          <div class="odg-arcada">
+            <div class="odonto-row odg-quad" id="od-tsup-der" data-label="Q5 · Temp. sup. der."></div>
+            <div class="odg-midline" aria-hidden="true"></div>
+            <div class="odonto-row odg-quad" id="od-tsup-izq" data-label="Q6 · Temp. sup. izq."></div>
+          </div>
+          <div class="odg-plano" aria-hidden="true"></div>
+          <div class="odg-arcada">
+            <div class="odonto-row odg-quad" id="od-tinf-der" data-label="Q8 · Temp. inf. der."></div>
+            <div class="odg-midline" aria-hidden="true"></div>
+            <div class="odonto-row odg-quad" id="od-tinf-izq" data-label="Q7 · Temp. inf. izq."></div>
+          </div>
+        </div>
+        <div class="odg-plano" aria-hidden="true"><span>Plano oclusal</span></div>
+        <div class="odg-arcada">
+          <div class="odonto-row odg-quad" id="od-inf-der" data-label="Q4 · Inf. derecho"></div>
+          <div class="odg-midline" aria-hidden="true"></div>
+          <div class="odonto-row odg-quad" id="od-inf-izq" data-label="Q3 · Inf. izquierdo"></div>
+        </div>
+      </div>
+      <div class="odonto-hint">Elegí una herramienta y tocá la cara (O/I, V, M, D, L/P) o la pieza. Tocar de nuevo con la misma herramienta la quita.</div>
+      <div id="odg-hallazgos"></div>
     </div>
   </div>
   <div id="det-trats" style="display:none">
     <div id="dp-trats"></div>
-    <div style="background:var(--bg);border-radius:var(--radius);padding:12px;margin-top:4px">
-      <div class="fg-row" style="margin-bottom:8px">
-        <div class="fg" style="margin:0"><input id="nt-nombre" type="text" placeholder="Tratamiento" style="font-size:14px"></div>
-        <div class="fg" style="margin:0"><input id="nt-fecha" type="date" style="font-size:14px"></div>
+    <div class="form-panel">
+      <div class="form-panel-title">Registrar tratamiento</div>
+      <div class="fg-row">
+        <select id="nt-tipo" class="inline-input" aria-label="Tipo de prestación" onchange="onTipoTratChange()"></select>
+        <input id="nt-fecha" class="inline-input" type="date" aria-label="Fecha del tratamiento">
       </div>
-      <textarea id="nt-nota" placeholder="Notas clínicas..." style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;background:var(--card);color:var(--text);resize:vertical;min-height:56px;font-family:'DM Sans',sans-serif;margin-bottom:8px"></textarea>
-      <button class="btn btn-green" style="width:100%;padding:9px;font-size:13px" onclick="agregarTrat()">+ Agregar tratamiento</button>
+      <input id="nt-nombre" class="inline-input" type="text" placeholder="Detalle (ej: Resina compuesta, extracción 48…)" aria-label="Detalle del tratamiento" oninput="detectarTipoTrat()" style="margin-bottom:8px">
+      <div id="nt-odonto" class="trat-odonto" hidden>
+        <div class="trat-odonto-row">
+          <label class="trat-odonto-field">
+            <span>Pieza(s) FDI</span>
+            <input id="nt-piezas" class="inline-input num" type="text" inputmode="numeric" placeholder="16, 21" autocomplete="off" oninput="this.dataset.manual = this.value ? '1' : ''">
+          </label>
+          <div class="trat-odonto-field" id="nt-caras-wrap">
+            <span>Caras</span>
+            <div class="caras-picker" id="nt-caras" role="group" aria-label="Caras afectadas">
+              <button type="button" data-cara="O" aria-pressed="false" onclick="toggleCaraTrat(this)" title="Oclusal / Incisal">O/I</button>
+              <button type="button" data-cara="V" aria-pressed="false" onclick="toggleCaraTrat(this)" title="Vestibular">V</button>
+              <button type="button" data-cara="L" aria-pressed="false" onclick="toggleCaraTrat(this)" title="Lingual / Palatina">L/P</button>
+              <button type="button" data-cara="M" aria-pressed="false" onclick="toggleCaraTrat(this)" title="Mesial">M</button>
+              <button type="button" data-cara="D" aria-pressed="false" onclick="toggleCaraTrat(this)" title="Distal">D</button>
+            </div>
+          </div>
+        </div>
+        <div class="trat-odonto-hint" id="nt-odonto-hint"></div>
+      </div>
+      <textarea id="nt-nota" class="inline-input" placeholder="Notas clínicas..." aria-label="Notas clínicas"></textarea>
+      <button class="btn btn-green" onclick="agregarTrat()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Agregar tratamiento</button>
     </div>
   </div>
   <div id="det-pagos" style="display:none">
-    <div id="dp-deuda"></div><div id="dp-pagos"></div>
-    <div style="background:var(--bg);border-radius:var(--radius);padding:12px;margin-top:4px">
-      <div class="fg-row" style="margin-bottom:8px">
-        <input id="np-monto" type="text" inputmode="numeric" autocomplete="off" placeholder="Monto $" aria-label="Monto" style="padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;background:var(--card);color:var(--text);font-family:'DM Sans',sans-serif">
-        <select id="np-tipo" style="padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;background:var(--card);color:var(--text);font-family:'DM Sans',sans-serif">
-          <option value="cobro">✅ Cobro</option><option value="deuda">⚠️ Deuda</option>
+    <div id="dp-deuda" class="deuda-box"></div><div id="dp-pagos"></div>
+    <div class="form-panel">
+      <div class="fg-row">
+        <input id="np-monto" class="inline-input num" type="text" inputmode="numeric" autocomplete="off" placeholder="Monto $" aria-label="Monto">
+        <select id="np-tipo" class="inline-input" aria-label="Tipo de movimiento">
+          <option value="cobro">Cobro</option><option value="deuda">Deuda</option>
         </select>
       </div>
-      <div class="fg-row" style="margin-bottom:8px">
-        <input id="np-desc" type="text" placeholder="Descripción" style="padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;background:var(--card);color:var(--text);font-family:'DM Sans',sans-serif">
-        <select id="np-metodo" style="padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;background:var(--card);color:var(--text);font-family:'DM Sans',sans-serif">
-          <option value="efectivo">💵 Efectivo</option><option value="transferencia">📲 Transfer.</option>
-          <option value="obra_social">🏥 Obra Social</option><option value="tarjeta">💳 Tarjeta</option>
+      <div class="fg-row">
+        <input id="np-desc" class="inline-input" type="text" placeholder="Descripción" aria-label="Descripción">
+        <select id="np-metodo" class="inline-input" aria-label="Método de pago">
+          <option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option>
+          <option value="obra_social">Obra Social</option><option value="tarjeta">Tarjeta</option>
         </select>
       </div>
-      <button class="btn btn-green" style="width:100%;padding:9px;font-size:13px" onclick="agregarPago()">+ Registrar pago</button>
+      <button class="btn btn-green" onclick="agregarPago()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Registrar movimiento</button>
     </div>
   </div>
   <div id="det-turnos" style="display:none"><div id="dp-turnos-pac"></div></div>
   <div id="det-historial" style="display:none"><div id="dp-historial"></div></div>
-  <button class="btn btn-full" style="background:var(--bg);margin-top:12px" onclick="cerrarModal('m-detalle')">Cerrar</button>
+  <button class="btn btn-full" style="margin-top:12px" onclick="cerrarModal('m-detalle')">Cerrar</button>
   </div>
 </div></div>
 
 <!-- MODAL CONFIG -->
-<div class="modal-bg" id="m-horarios"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-config-title">
+<div class="modal-bg" id="m-horarios"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-config-title" tabindex="-1">
   <div class="modal-handle"></div>
   <div class="modal-scroll">
-  <div class="modal-title" id="modal-config-title">Configuración del consultorio</div>
+  <div class="modal-title"><span class="modal-title-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span id="modal-config-title">Configuración del consultorio</span></div>
   <div class="sec" style="margin-top:0">Nombre de la doctora</div>
-  <div class="fg"><input id="cfg-dra" type="text" placeholder="Ej: PERALTA PILAR"></div>
+  <div class="fg"><input id="cfg-dra" type="text" placeholder="Ej: PERALTA PILAR" aria-label="Nombre de la doctora"></div>
   <div class="sec">Días de atención</div>
   <div class="horario-grid" id="cfg-dias"></div>
   <div class="sec">Horario de atención</div>
   <div class="fg-row">
-    <div class="fg"><label>Desde</label><input id="cfg-desde" type="time"></div>
-    <div class="fg"><label>Hasta</label><input id="cfg-hasta" type="time"></div>
+    <div class="fg"><label for="cfg-desde">Desde</label><input id="cfg-desde" class="num" type="time"></div>
+    <div class="fg"><label for="cfg-hasta">Hasta</label><input id="cfg-hasta" class="num" type="time"></div>
   </div>
   <div class="sec">Días bloqueados</div>
   <div id="cfg-bloqueados-lista" style="margin-bottom:8px"></div>
   <div class="fg-row">
-    <div class="fg"><input id="cfg-bloqueo-fecha" type="date"></div>
-    <div class="fg"><input id="cfg-bloqueo-motivo" type="text" placeholder="Motivo (ej: Feriado)"></div>
+    <div class="fg"><input id="cfg-bloqueo-fecha" type="date" aria-label="Fecha a bloquear"></div>
+    <div class="fg"><input id="cfg-bloqueo-motivo" type="text" placeholder="Motivo (ej: Feriado)" aria-label="Motivo del bloqueo"></div>
   </div>
-  <button class="btn btn-green" style="width:100%;padding:9px;font-size:13px;margin-bottom:8px" onclick="agregarBloqueo()">+ Bloquear día</button>
+  <button class="btn btn-secondary" style="width:100%;min-height:42px;margin-bottom:8px" onclick="agregarBloqueo()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Bloquear día</button>
   <button class="btn btn-green btn-full" id="btn-guardar-config" onclick="guardarConfig()">Guardar configuración</button>
-  <button class="btn btn-full" style="background:var(--bg)" onclick="cerrarModal('m-horarios')">Cancelar</button>
+  <button class="btn btn-full" onclick="cerrarModal('m-horarios')">Cancelar</button>
   </div>
 </div></div>
 

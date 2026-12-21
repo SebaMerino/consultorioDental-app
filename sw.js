@@ -1,6 +1,11 @@
 // Se sube la versión del cache cada vez que cambian los archivos de la app,
 // para forzar a los navegadores a descargar la versión nueva.
-const CACHE = 'consultorio-v24';
+const CACHE = 'consultorio-v26';
+
+// Cache aparte para Google Fonts (Plus Jakarta Sans + JetBrains Mono).
+// Se conserva entre versiones para que la tipografía funcione offline.
+const FONT_CACHE = 'consultorio-fonts-v1';
+const FONT_HOSTS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 
 // Rutas relativas (sin "/" inicial) para que funcionen tanto si la app
 // vive en la raíz del dominio como en una subcarpeta.
@@ -28,7 +33,11 @@ const ASSETS = [
   './js/main.js',
   './js/login.js',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png',
+  './icons/logo.svg',
+  './img/auth-hero.svg'
 ];
 
 self.addEventListener('install', e => {
@@ -37,7 +46,7 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== FONT_CACHE).map(k => caches.delete(k)))));
   self.clients.claim();
 });
 
@@ -49,6 +58,21 @@ self.addEventListener('fetch', e => {
   // Nunca cachear respuestas de Supabase ni de otros dominios externos.
   // Los datos deben consultarse siempre en tiempo real.
   const requestUrl = new URL(e.request.url);
+
+  // Fuentes de Google: cache-first (son inmutables). Única excepción
+  // a la regla de no cachear dominios externos.
+  if (FONT_HOSTS.includes(requestUrl.origin)) {
+    e.respondWith(
+      caches.open(FONT_CACHE).then(cache =>
+        cache.match(e.request).then(hit => hit || fetch(e.request).then(res => {
+          if (res.ok || res.type === 'opaque') cache.put(e.request, res.clone());
+          return res;
+        }))
+      )
+    );
+    return;
+  }
+
   if (requestUrl.origin !== self.location.origin) return;
 
   // Para la navegación (el HTML), siempre intenta traer lo último de la red primero,

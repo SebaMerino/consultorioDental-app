@@ -190,7 +190,7 @@ function limpiarDatosEnMemoria() {
   if (filtroEstado) filtroEstado.value = 'todos';
   document.querySelectorAll('.modal-bg.open').forEach(modal => modal.classList.remove('open'));
   if (typeof turnoEditId !== 'undefined') turnoEditId = null;
-  if (typeof estadoOdonto !== 'undefined') estadoOdonto = 'sano';
+  if (typeof estadoOdonto !== 'undefined') estadoOdonto = 'caries';
 }
 
 // ==========================================

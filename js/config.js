@@ -28,7 +28,7 @@ function abrirConfig() {
   
   function renderCfgBloqueados() {
     document.getElementById('cfg-bloqueados-lista').innerHTML = config.bloqueados.length ? 
-      config.bloqueados.map((b, i) => '<div class="card-row" style="padding:6px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px">' + fmtFecha(b.fecha) + (b.motivo ? ' — ' + escapeHtml(b.motivo) : '') + '</span><button class="btn btn-del" style="font-size:11px;padding:3px 8px" onclick="quitarBloqueo(' + i + ')">✕</button></div>').join('') :
+      config.bloqueados.map((b, i) => '<div class="bloq-row"><span>' + fmtFecha(b.fecha) + (b.motivo ? ' — ' + escapeHtml(b.motivo) : '') + '</span><button class="btn btn-del" style="font-size:11px;padding:3px 8px" onclick="quitarBloqueo(' + i + ')">✕</button></div>').join('') :
       '<div style="font-size:13px;color:var(--text3);margin-bottom:8px">Sin días bloqueados</div>';
   }
   

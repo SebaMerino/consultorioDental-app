@@ -10,11 +10,13 @@ function abrirDetalle(id) {
 
   document.getElementById('dp-nombre').textContent = p.nombre;
   document.getElementById('dp-tel').textContent = p.tel;
-  document.getElementById('dp-avatar').textContent = initials(p.nombre);
+  const avatar = document.getElementById('dp-avatar');
+  avatar.textContent = initials(p.nombre);
+  avatar.className = 'avatar avatar-lg ' + avatarTone(p.nombre);
 
   const badgeWrap = document.getElementById('dp-ausencias-badge');
   badgeWrap.innerHTML = (p.ausencias || 0) >= 2 ?
-    '<span class="ausencia-badge">⚠ ' + p.ausencias + ' ausencias</span>' : '';
+    '<span class="ausencia-badge">' + icon('alert') + p.ausencias + ' ausencias</span>' : '';
 
   renderDpInfo(p);
   renderDatosPaciente(p);
@@ -24,14 +26,15 @@ function abrirDetalle(id) {
 
 function renderDpInfo(p) {
   const chips = [];
-  if (p.dni) chips.push('<span class="badge" style="background:var(--muted-bg);color:var(--text2)">🪪 DNI: ' + escapeHtml(p.dni) + '</span>');
-  if (p.obraSocial) chips.push('<span class="badge" style="background:#F3F4F6;color:var(--text2)">🏥 ' + escapeHtml(p.obraSocial) + '</span>');
-  if (p.nac) chips.push('<span class="badge" style="background:#F3F4F6;color:var(--text2)">🎂 ' + fmtFecha(p.nac) + '</span>');
+  if (p.obraSocial) chips.push('<span class="chip is-accent">' + icon('shield') + escapeHtml(p.obraSocial) + '</span>');
+  if (p.dni) chips.push('<span class="chip">' + icon('idCard') + 'DNI <span class="num">' + escapeHtml(p.dni) + '</span></span>');
+  if (p.nac) chips.push('<span class="chip">' + icon('cake') + fmtFecha(p.nac) + '</span>');
+  if (p.email) chips.push('<span class="chip">' + icon('mail') + escapeHtml(p.email) + '</span>');
 
-  let html = chips.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + chips.join('') + '</div>' : '';
+  let html = chips.length ? '<div class="patient-chips">' + chips.join('') + '</div>' : '';
 
   if (p.obs) {
-    html += '<div style="font-size:12px;color:var(--text2);background:var(--bg);border-radius:var(--radius-sm);padding:8px 10px;margin-bottom:12px">⚠️ ' + escapeHtml(p.obs) + '</div>';
+    html += '<div class="alert-note" role="note">' + icon('alert') + '<span>' + escapeHtml(p.obs) + '</span></div>';
   }
 
   document.getElementById('dp-obs-wrap').innerHTML = html;
@@ -42,8 +45,8 @@ function renderDatosPaciente(p) {
   if (!wrap) return;
 
   wrap.innerHTML = '' +
-    '<div class="card" style="margin-bottom:10px">' +
-      '<div class="sec" style="margin:0 0 10px">Datos personales</div>' +
+    '<div class="card" style="margin-bottom:10px;box-shadow:none">' +
+      '<div class="sec" style="margin:0 0 14px">Datos personales</div>' +
       '<div class="detail-field-grid">' +
         '<div class="fg" style="margin:0"><label for="edit-nombre">Nombre</label><input id="edit-nombre" class="form-input" value="' + escapeHtml(p.nombre) + '" /></div>' +
         '<div class="fg" style="margin:0"><label for="edit-dni">DNI</label><input id="edit-dni" class="form-input" type="text" inputmode="numeric" maxlength="8" value="' + escapeHtml(p.dni || '') + '" /></div>' +
@@ -54,8 +57,8 @@ function renderDatosPaciente(p) {
         '<div class="fg" style="margin:0"><label for="edit-obs">Observaciones</label><textarea id="edit-obs" class="form-input" style="min-height:70px">' + escapeHtml(p.obs || '') + '</textarea></div>' +
       '</div>' +
       '<div class="detail-actions">' +
-        '<button class="btn btn-green" style="flex:1" onclick="guardarDatosPaciente()">Guardar cambios</button>' +
-        '<button class="btn" style="flex:1;background:var(--bg)" onclick="eliminarPaciente(' + p.id + ')">Eliminar</button>' +
+        '<button class="btn btn-green" style="flex:1;min-height:42px" onclick="guardarDatosPaciente()">' + icon('check') + 'Guardar cambios</button>' +
+        '<button class="btn btn-del" style="flex:1;min-height:42px" onclick="eliminarPaciente(' + p.id + ')">' + icon('trash') + 'Eliminar</button>' +
       '</div>' +
     '</div>';
   document.getElementById('edit-nac').max = fechaStr(new Date());
@@ -163,9 +166,95 @@ function renderDetTrats() {
   const p = pacientes.find(x => x.id === detPacId);
   if (!p) return;
 
+  llenarTiposTrat();
+
   document.getElementById('dp-trats').innerHTML = p.tratamientos.length ?
-    p.tratamientos.map(t => '<div class="trat-item"><div class="trat-fecha">' + fmtFecha(t.fecha) + '</div><div class="trat-nombre">' + escapeHtml(t.nombre) + '</div>' + (t.nota ? '<div class="trat-nota">' + escapeHtml(t.nota) + '</div>' : '') + '</div>').join('') :
-    '<div class="empty">Sin tratamientos registrados</div>';
+    p.tratamientos.map(t => {
+      let piezas = '';
+      if (Array.isArray(t.piezas) && t.piezas.length) {
+        const caras = Array.isArray(t.caras) && t.caras.length ? ' · ' + t.caras.join('') : '';
+        piezas = '<div class="trat-piezas">' + icon('tooth') + '<span class="num">Pieza' + (t.piezas.length > 1 ? 's ' : ' ') + t.piezas.join(', ') + '</span>' + escapeHtml(caras) + '</div>';
+      }
+      return '<div class="trat-item"><div class="trat-fecha">' + fmtFecha(t.fecha) + '</div><div class="trat-nombre">' + escapeHtml(t.nombre) + '</div>' + piezas + (t.nota ? '<div class="trat-nota">' + escapeHtml(t.nota) + '</div>' : '') + '</div>';
+    }).join('') :
+    emptyState('clipboard', 'Sin tratamientos registrados', 'Registrá el primero con el formulario de abajo.');
+}
+
+// ------------------------------------------
+// Formulario de tratamiento vinculado al odontograma
+// ------------------------------------------
+
+function llenarTiposTrat() {
+  const sel = document.getElementById('nt-tipo');
+  if (!sel || sel.options.length) return;
+  sel.innerHTML = Object.keys(PRESTACIONES).map(k =>
+    '<option value="' + k + '">' + escapeHtml(PRESTACIONES[k].label) + '</option>').join('');
+}
+
+let tipoTratManual = false;
+
+function onTipoTratChange() {
+  tipoTratManual = true;
+  actualizarFormOdonto();
+}
+
+// Si la profesional escribe "Extracción 48", se sugiere el tipo y la pieza
+function detectarTipoTrat() {
+  const nombre = document.getElementById('nt-nombre').value;
+  const sel = document.getElementById('nt-tipo');
+  if (!tipoTratManual) {
+    sel.value = detectarPrestacion(nombre);
+  }
+  const piezasInput = document.getElementById('nt-piezas');
+  if (piezasInput && !piezasInput.dataset.manual) {
+    const detectadas = parsePiezas(nombre);
+    piezasInput.value = detectadas.join(', ');
+  }
+  actualizarFormOdonto();
+}
+
+function toggleCaraTrat(btn) {
+  const on = btn.getAttribute('aria-pressed') !== 'true';
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  btn.classList.toggle('is-on', on);
+}
+
+function carasTratSeleccionadas() {
+  return Array.from(document.querySelectorAll('#nt-caras [data-cara][aria-pressed="true"]')).map(b => b.dataset.cara);
+}
+
+function actualizarFormOdonto() {
+  const tipo = document.getElementById('nt-tipo').value;
+  const wrap = document.getElementById('nt-odonto');
+  const pr = PRESTACIONES[tipo];
+  const afecta = prestacionAfectaOdontograma(tipo);
+  wrap.hidden = !afecta;
+  document.getElementById('nt-caras-wrap').hidden = !(pr && pr.cara);
+  const hint = document.getElementById('nt-odonto-hint');
+  if (afecta) {
+    const efecto = pr.cara ? 'marca ' + ODONTO_HERRAMIENTAS[pr.cara].label.toLowerCase() + ' en las caras elegidas (oclusal si no elegís ninguna)' :
+      'marca la pieza como ' + ODONTO_HERRAMIENTAS[pr.pieza].label.toLowerCase();
+    hint.innerHTML = icon('tooth') + 'Se actualiza el odontograma: ' + escapeHtml(efecto) + '.';
+  } else {
+    hint.textContent = '';
+  }
+}
+
+function resetFormTrat() {
+  ['nt-nombre', 'nt-fecha', 'nt-nota', 'nt-piezas'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const piezasInput = document.getElementById('nt-piezas');
+  if (piezasInput) delete piezasInput.dataset.manual;
+  const sel = document.getElementById('nt-tipo');
+  if (sel) sel.value = '';
+  tipoTratManual = false;
+  document.querySelectorAll('#nt-caras [data-cara]').forEach(b => {
+    b.setAttribute('aria-pressed', 'false');
+    b.classList.remove('is-on');
+  });
+  actualizarFormOdonto();
 }
 
 function renderDetPagos() {
@@ -177,13 +266,13 @@ function renderDetPagos() {
 
   if (deuda > 0) {
     dBox.style.background = 'var(--red-light)';
-    dBox.innerHTML = '<span style="color:var(--red);font-size:14px;font-weight:600">Saldo Pendiente</span><span class="badge b-red" style="font-size:14px">' + fmtMonto(deuda) + '</span>';
+    dBox.innerHTML = '<span style="color:var(--red);font-size:14px;font-weight:700">Saldo pendiente</span><span class="badge b-red" style="font-size:14px">' + fmtMonto(deuda) + '</span>';
   } else if (deuda < 0) {
     dBox.style.background = 'var(--green-light)';
-    dBox.innerHTML = '<span style="color:var(--green-dark);font-size:14px;font-weight:600">Saldo a Favor</span><span class="badge b-ok" style="font-size:14px">' + fmtMonto(Math.abs(deuda)) + '</span>';
+    dBox.innerHTML = '<span style="color:var(--green-dark);font-size:14px;font-weight:700">Saldo a favor</span><span class="badge b-ok" style="font-size:14px">' + fmtMonto(Math.abs(deuda)) + '</span>';
   } else {
-    dBox.style.background = '#F3F4F6';
-    dBox.innerHTML = '<span style="color:var(--text2);font-size:14px;font-weight:500">Cuenta al Día</span><span class="badge b-ok" style="background:#E5E7EB;color:var(--text2);font-size:14px">$0</span>';
+    dBox.style.background = 'var(--bg-sunken)';
+    dBox.innerHTML = '<span style="color:var(--text2);font-size:14px;font-weight:600">Cuenta al día</span><span class="badge b-ok" style="font-size:14px">$0</span>';
   }
 
   document.getElementById('dp-pagos').innerHTML = p.pagos.length ?
@@ -194,7 +283,7 @@ function renderDetPagos() {
 
       return '<div class="pago-row"><div><div style="font-size:13px;font-weight:500">' + escapeHtml(pg.desc) + '</div><div style="font-size:11px;color:var(--text2)">' + fmtFecha(pg.fecha) + met + '</div></div><div style="font-size:14px;font-weight:600;color:' + col + '">' + signo + fmtMonto(pg.monto) + '</div></div>';
     }).join('') :
-    '<div class="empty">Sin movimientos de caja</div>';
+    emptyState('wallet', 'Sin movimientos de caja', 'Los cobros y deudas que registres aparecerán acá.');
 }
 
 function renderDetTurnos() {
@@ -202,7 +291,7 @@ function renderDetTurnos() {
 
   document.getElementById('dp-turnos-pac').innerHTML = pt.length ?
     pt.map(t => cardTurno(t, t.fecha === hoyStr)).join('') :
-    '<div class="empty">Sin historial de turnos</div>';
+    emptyState('calendar', 'Sin historial de turnos', 'Este paciente todavía no tiene turnos agendados.');
 }
 
 async function agregarTrat() {
@@ -210,26 +299,48 @@ async function agregarTrat() {
   const nombre = document.getElementById('nt-nombre').value.trim();
   const fecha = document.getElementById('nt-fecha').value || hoyStr;
   const nota = document.getElementById('nt-nota').value.trim();
+  const tipo = document.getElementById('nt-tipo').value;
+  const textoPiezas = document.getElementById('nt-piezas').value;
+  const piezas = prestacionAfectaOdontograma(tipo) ? parsePiezas(textoPiezas) : [];
+  const caras = PRESTACIONES[tipo] && PRESTACIONES[tipo].cara ? carasTratSeleccionadas() : [];
 
-  if (!nombre) {
+  if (!nombre && !tipo) {
     alert('Ingresá el nombre del tratamiento');
     return;
   }
+  if (prestacionAfectaOdontograma(tipo)) {
+    const malas = piezasInvalidas(textoPiezas);
+    if (malas.length) {
+      alert('Pieza no válida en notación FDI: ' + malas.join(', ') + '. Usá números como 11–48 (o 51–85 en temporales).');
+      return;
+    }
+    if (!piezas.length && !confirm('No indicaste ninguna pieza: el tratamiento se guarda pero el odontograma no cambia. ¿Continuar?')) {
+      return;
+    }
+  }
 
-  p.tratamientos.unshift({
+  const trat = {
     fecha,
-    nombre,
+    nombre: nombre || PRESTACIONES[tipo].label,
     nota
-  });
+  };
+  if (tipo) trat.tipo = tipo;
+  if (piezas.length) trat.piezas = piezas;
+  if (caras.length) trat.caras = caras;
+  p.tratamientos.unshift(trat);
 
-  document.getElementById('nt-nombre').value = '';
-  document.getElementById('nt-fecha').value = '';
-  document.getElementById('nt-nota').value = '';
+  const cambioOdonto = aplicarPrestacionEnOdontograma(p, tipo, piezas, caras);
+
+  resetFormTrat();
 
   if (!await save()) return;
   renderDetTrats();
+  if (cambioOdonto) renderOdontograma();
   renderPacientes();
   renderDashboard();
+  if (cambioOdonto) {
+    mostrarMensaje('Odontograma actualizado: pieza' + (piezas.length > 1 ? 's ' : ' ') + piezas.join(', '));
+  }
 }
 
 async function agregarPago() {
