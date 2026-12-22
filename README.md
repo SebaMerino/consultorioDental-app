@@ -81,6 +81,10 @@ El guardado de pacientes, turnos y configuración envía sólo las filas que cam
 
 - Las exportaciones descargan CSV. Incluyen datos personales y de contacto, por lo que deben guardarse y compartirse con cuidado.
 - La agenda permite filtrar turnos por texto y estado, y evita asignar el mismo horario a dos turnos activos.
+- Vistas **Lista**, **Día** y **Semana** (cada dispositivo recuerda la suya; en el celular arranca en Lista y la Semana no se ofrece). En la grilla, un clic en un horario libre abre el turno con fecha y hora cargadas, y con el mouse se arrastra un turno para moverlo (pide confirmación; si estaba confirmado vuelve a "sin confirmar"). En pantallas táctiles el arrastre está desactivado y se usa **Reprogramar**.
+- Los turnos no guardan duración: en la grilla cada uno ocupa 30 minutos.
+- El panel **Para hacer** muestra los horarios libres de los próximos 7 días, los turnos de mañana sin confirmar y los pacientes sin visitas hace más de 6 meses y sin turno futuro, con un mensaje de WhatsApp para invitarlos a control.
+- **Modo compacto** (Configuración): más turnos por pantalla para la recepción. Se guarda sólo en el dispositivo.
 
 ## Ejecución local
 
