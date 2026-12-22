@@ -172,6 +172,11 @@
   <div class="agenda-filters">
     <label class="filter-search" for="agenda-buscar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="agenda-buscar" type="search" placeholder="Buscar paciente o motivo" oninput="renderAgenda()"></label>
     <label class="filter-select" for="agenda-estado"><span>Estado</span><select id="agenda-estado" onchange="renderAgenda()"><option value="todos">Todos</option><option value="activo">Activos</option><option value="confirmado">Confirmados</option><option value="pendiente">Sin confirmar</option><option value="cancelado">Cancelados</option><option value="ausente">Ausencias</option></select></label>
+  <div class="seg" id="agenda-vistas" role="group" aria-label="Vista de la agenda">
+      <button type="button" data-vista="lista" onclick="cambiarVistaAgenda('lista')" aria-pressed="false">Lista</button>
+      <button type="button" data-vista="dia" onclick="cambiarVistaAgenda('dia')" aria-pressed="false">Día</button>
+      <button type="button" data-vista="semana" class="seg-semana" onclick="cambiarVistaAgenda('semana')" aria-pressed="false">Semana</button>
+    </div>
   </div>
   <div id="install-banner" class="install-banner">
     <span class="install-banner-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3M10.5 18.5h3"/></svg></span>
@@ -189,8 +194,12 @@
     </div>
   </div>
   <div id="ausencias-alerta"></div>
+  <div id="agenda-acciones" class="todo-grid" aria-label="Para hacer"></div>
+  <div id="agenda-grilla" class="ag-wrap" hidden></div>
+  <div id="agenda-lista">
   <div class="sec"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Hoy</div><div id="lista-hoy"></div>
   <div class="sec"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Próximos 7 días</div><div id="lista-prox"></div>
+  </div>
 </div>
 
 <!-- ============ CALENDARIO ============ -->
@@ -573,12 +582,22 @@
     <div class="fg"><input id="cfg-bloqueo-motivo" type="text" placeholder="Motivo (ej: Feriado)" aria-label="Motivo del bloqueo"></div>
   </div>
   <button class="btn btn-secondary" style="width:100%;min-height:42px;margin-bottom:8px" onclick="agregarBloqueo()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Bloquear día</button>
+  <div class="sec">Pantalla de este dispositivo</div>
+  <label class="check-consent"><input id="cfg-compacto" type="checkbox" onchange="toggleModoCompacto(this.checked)"><span><strong>Modo compacto</strong> para la recepción: muestra más turnos y pacientes por pantalla. Se aplica al instante y sólo en este dispositivo.</span></label>
   <button class="btn btn-green btn-full" id="btn-guardar-config" onclick="guardarConfig()">Guardar configuración</button>
   <button class="btn btn-full" onclick="cerrarModal('m-horarios')">Cancelar</button>
   </div>
 </div></div>
 
 <!-- Conexión a Supabase: debe ir antes que cualquier script que use la base -->
+<!-- DETALLE DE UN TURNO DESDE LA GRILLA -->
+<div id="ag-pop" class="ag-pop" hidden tabindex="-1" role="dialog" aria-modal="true" aria-label="Turno" onclick="if(event.target===this)cerrarTurnoAgenda()" onkeydown="if(event.key==='Escape')cerrarTurnoAgenda()">
+  <div class="ag-pop-panel">
+    <button type="button" class="icon-btn ag-pop-close" onclick="cerrarTurnoAgenda()" aria-label="Cerrar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div id="ag-pop-body"></div>
+  </div>
+</div>
+
 <!-- VISOR DE IMÁGENES DE LA FICHA -->
 <div id="adj-visor" class="adj-visor" hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="adj-visor-titulo" onclick="if(event.target===this)cerrarVisorAdjunto()" onkeydown="if(event.key==='Escape')cerrarVisorAdjunto()">
   <div class="adj-visor-bar">
@@ -598,6 +617,7 @@
 <script src="js/appState.js"></script>
 <script src="js/config.js"></script>
 <script src="js/agenda.js"></script>
+<script src="js/agendaGrilla.js"></script>
 <script src="js/calendario.js"></script>
 <script src="js/turnos.js"></script>
 <script src="js/pacientes.js"></script>

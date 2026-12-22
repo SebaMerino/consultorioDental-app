@@ -3,6 +3,8 @@
 // ==========================================
 
 function abrirConfig() {
+  const compacto = document.getElementById('cfg-compacto');
+  if (compacto) compacto.checked = modoCompactoActivo();
     document.getElementById('cfg-dra').value = config.dra;
     const mat = document.getElementById('cfg-matricula');
     if (mat) {
@@ -84,3 +86,28 @@ function abrirConfig() {
     cerrarModal('m-horarios');
     quitarBtnLoading('btn-guardar-config');
   }
+// ------------------------------------------
+// Modo compacto (preferencia de cada dispositivo, no se guarda en la base)
+// ------------------------------------------
+const CLAVE_COMPACTO = 'consultorio-modo-compacto';
+
+function modoCompactoActivo() {
+  try {
+    return localStorage.getItem(CLAVE_COMPACTO) === '1';
+  } catch (e) {
+    return false;
+  }
+}
+
+function aplicarModoCompacto() {
+  document.body.classList.toggle('compacto', modoCompactoActivo());
+}
+
+function toggleModoCompacto(activo) {
+  try {
+    localStorage.setItem(CLAVE_COMPACTO, activo ? '1' : '0');
+  } catch (e) { /* sin almacenamiento local */ }
+  aplicarModoCompacto();
+}
+
+aplicarModoCompacto();

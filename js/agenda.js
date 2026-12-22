@@ -134,6 +134,10 @@ function renderAgenda() {
       emptyState('calendar', 'Semana despejada', 'Todavía no hay turnos para los próximos 7 días.');
     document.getElementById('lista-hoy').innerHTML = th.length ? th.map(t => cardTurno(t, true)).join('') : vacioHoy;
     document.getElementById('lista-prox').innerHTML = tp.length ? tp.map(t => cardTurno(t, false)).join('') : vacioProx;
+
+    // Panel "Para hacer" y vista en grilla (agendaGrilla.js)
+    if (typeof renderParaHacer === 'function') renderParaHacer();
+    if (typeof renderAgendaGrilla === 'function') renderAgendaGrilla();
   }
  
 function cardTurno(t, esHoy) {
