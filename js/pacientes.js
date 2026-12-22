@@ -51,6 +51,10 @@ function renderPacientes() {
       if (campo) campo.value = '';
     });
     limpiarErroEnFormulario(['np-nombre', 'np-dni', 'np-tel', 'np-email', 'np-nac', 'np-os', 'np-obs']);
+    const promos = document.getElementById('np-promos');
+    if (promos) promos.checked = false;
+    const promosWrap = document.getElementById('np-promos-wrap');
+    if (promosWrap) promosWrap.hidden = !extrasDisponibles;
 
     const boton = document.getElementById('btn-guardar-paciente');
     if (boton) {
@@ -109,6 +113,7 @@ function renderPacientes() {
         nac: document.getElementById('np-nac').value,
         obraSocial: normalizarObraSocial(document.getElementById('np-os').value),
         obs: normalizarTexto(document.getElementById('np-obs').value),
+        aceptaPromos: !!(document.getElementById('np-promos') || {}).checked,
         odontograma: {},
         ausencias: 0,
         tratamientos: [],

@@ -40,7 +40,8 @@ function mapPacienteDesdeDB(row) {
     ausencias: row.ausencias || 0,
     tratamientos: row.tratamientos || [],
     pagos: row.pagos || [],
-    odontograma: row.odontograma || {}
+    odontograma: row.odontograma || {},
+    aceptaPromos: !!row.acepta_promos
   };
 }
 
@@ -63,6 +64,8 @@ function mapPacienteHaciaDB(p, incluirId = true) {
     pagos: p.pagos || [],
     odontograma: p.odontograma || {}
   };
+  // Columna de migracion_archivos_y_emails.sql
+  if (extrasDisponibles) fila.acepta_promos = !!p.aceptaPromos;
   if (incluirId) fila.id = p.id;
   return fila;
 }
@@ -115,7 +118,8 @@ function mapConfigDesdeDB(row) {
     desde: normalizarHora(row.desde),
     hasta: normalizarHora(row.hasta),
     bloqueados: row.bloqueados || [],
-    matricula: row.matricula || ''
+    matricula: row.matricula || '',
+    plantillas: row.plantillas || {}
   };
 }
 
@@ -130,6 +134,7 @@ function mapConfigHaciaDB(c) {
   };
   // La columna matricula existe sólo con migracion_historia_clinica.sql
   if (hcDisponible) fila.matricula = c.matricula || null;
+  if (extrasDisponibles) fila.plantillas = c.plantillas || {};
   return fila;
 }
 
@@ -157,6 +162,9 @@ let detPacId = null;
 // app sigue guardando los tratamientos como antes.
 let historiaClinica = [];
 let hcDisponible = false;
+// true cuando se aplicó migracion_archivos_y_emails.sql (archivos,
+// consentimiento de promociones y plantillas de email).
+let extrasDisponibles = false;
 
 // Última versión guardada de cada fila, para mandar a Supabase sólo
 // lo que cambió (ver guardarEstadoActual).
@@ -189,6 +197,8 @@ function limpiarDatosEnMemoria() {
   detPacId = null;
   historiaClinica = [];
   hcDisponible = false;
+  extrasDisponibles = false;
+  if (typeof liberarArchivosEnMemoria === 'function') liberarArchivosEnMemoria();
   ultimoGuardado.pacientes.clear();
   ultimoGuardado.turnos.clear();
   ultimoGuardado.config = null;
@@ -247,6 +257,7 @@ async function cargarDatosDesdeSupabase() {
   if (turRes.error) console.error('Error cargando turnos:', turRes.error.message);
   if (cfgRes.error) console.error('Error cargando config:', cfgRes.error.message);
 
+  extrasDisponibles = !!(cfgRes.data && Object.prototype.hasOwnProperty.call(cfgRes.data, 'plantillas'));
   pacientes = (pacRes.data || []).map(mapPacienteDesdeDB);
   turnos = (turRes.data || []).map(mapTurnoDesdeDB);
   if (cfgRes.data) config = mapConfigDesdeDB(cfgRes.data);

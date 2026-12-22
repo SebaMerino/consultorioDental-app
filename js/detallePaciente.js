@@ -56,6 +56,7 @@ function renderDatosPaciente(p) {
         '<div class="fg" style="margin:0"><label for="edit-os">Obra social</label><input id="edit-os" class="form-input" value="' + escapeHtml(p.obraSocial || '') + '" /></div>' +
         '<div class="fg" style="margin:0"><label for="edit-obs">Observaciones</label><textarea id="edit-obs" class="form-input" style="min-height:70px">' + escapeHtml(p.obs || '') + '</textarea></div>' +
       '</div>' +
+      (extrasDisponibles ? '<label class="check-consent"><input id="edit-promos" type="checkbox"' + (p.aceptaPromos ? ' checked' : '') + '><span>Acepta recibir novedades y promociones del consultorio por email</span></label>' : '') +
       '<div class="detail-actions">' +
         '<button class="btn btn-green" style="flex:1;min-height:42px" onclick="guardarDatosPaciente()">' + icon('check') + 'Guardar cambios</button>' +
         '<button class="btn btn-del" style="flex:1;min-height:42px" onclick="eliminarPaciente(' + p.id + ')">' + icon('trash') + 'Eliminar</button>' +
@@ -104,6 +105,8 @@ async function guardarDatosPaciente() {
   p.nac = document.getElementById('edit-nac').value;
   p.obraSocial = normalizarObraSocial(document.getElementById('edit-os').value);
   p.obs = normalizarTexto(document.getElementById('edit-obs').value);
+  const promos = document.getElementById('edit-promos');
+  if (promos) p.aceptaPromos = promos.checked;
 
   if (!await save()) return;
   renderPacientes();
@@ -137,7 +140,7 @@ function switchDetTab(tab) {
   const activeBtn = document.querySelector('[onclick="switchDetTab(\'' + tab + '\')"]');
   if (activeBtn) activeBtn.classList.add('active');
 
-  ['det-datos', 'det-odonto', 'det-trats', 'det-pagos', 'det-turnos', 'det-historial'].forEach(id => {
+  ['det-datos', 'det-odonto', 'det-trats', 'det-archivos', 'det-pagos', 'det-turnos', 'det-historial'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });
@@ -152,6 +155,9 @@ function switchDetTab(tab) {
   } else if (tab === 'trats') {
     document.getElementById('det-trats').style.display = 'block';
     renderDetTrats();
+  } else if (tab === 'archivos') {
+    document.getElementById('det-archivos').style.display = 'block';
+    renderArchivos();
   } else if (tab === 'pagos') {
     document.getElementById('det-pagos').style.display = 'block';
     renderDetPagos();

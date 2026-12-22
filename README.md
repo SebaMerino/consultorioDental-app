@@ -32,6 +32,7 @@ Ejecutá una vez, en el SQL Editor del proyecto Supabase y en este orden:
 1. `supabase/migracion.sql`: agrega las columnas de pacientes (ausencias, DNI, tratamientos, pagos y odontograma en jsonb).
 2. `supabase/migracion_mejoras.sql`: agrega el email de contacto de cada paciente y el historial de cambios de pacientes y turnos.
 3. `supabase/migracion_historia_clinica.sql`: activa la historia clínica inalterable (ver abajo) y agrega la matrícula del profesional.
+4. `supabase/migracion_archivos_y_emails.sql`: crea el bucket privado `adjuntos` para radiografías y fotos, el consentimiento de promociones de cada paciente y las plantillas de email.
 
 Mientras la migración 3 no esté aplicada, la app sigue guardando los tratamientos como antes.
 
@@ -60,10 +61,23 @@ El guardado de pacientes, turnos y configuración envía sólo las filas que cam
 - Al registrar un tratamiento con tipo de prestación y pieza (por ejemplo "Extracción 47" o "Resina 25"), el odontograma se actualiza solo.
 - Se guarda en la columna `odontograma` (jsonb) como `{ "16": { "estado": "endodoncia", "caras": { "O": "obturacion" } } }`. El formato anterior (texto por pieza) se sigue leyendo.
 
-## Recordatorios y exportaciones
+## Archivos clínicos
 
-- Los botones de email preparan un borrador en el programa de correo del dispositivo. No envían emails automáticamente.
-- Los pacientes necesitan tener un email guardado para que aparezca esa acción.
+- La pestaña **Archivos** de la ficha guarda radiografías, fotos y documentos (png, jpg, jpeg, pdf, doc, docx, xls, xlsx; hasta 20 MB). En el celular, **Sacar foto** abre la cámara.
+- Se guardan en el bucket privado `adjuntos` de Supabase Storage, en la carpeta de cada cuenta. Las políticas sólo permiten subir y leer los archivos propios; no hay permiso para reemplazarlos ni borrarlos.
+- Cada archivo es un asiento `adjunto` de la historia clínica, con su huella SHA-256. Se corrige con **Anular**, igual que cualquier otro asiento.
+- Requiere las migraciones 3 y 4.
+
+## Recordatorios por email y promociones
+
+- Versión asistida: la app arma cada email y lo abre listo en Gmail; se envía con un clic. No hay envío automático todavía.
+- **Alertas → Recordatorios por email** lista los turnos de mañana de pacientes con email, y marca los que ya se prepararon.
+- **Campaña / plantillas**: envía promociones sólo a pacientes que aceptaron recibirlas (casilla en la ficha, Ley 25.326), siempre con el pie para darse de baja. Se puede preparar un email por paciente o uno solo con todos en copia oculta (CCO).
+- Las plantillas de recordatorio y promoción se guardan en `config.plantillas` y admiten `{nombre}`, `{profesional}`, `{fecha}` y `{hora}`.
+- Para que el envío sea automático hace falta un dominio propio y un proveedor de email (por ejemplo Resend) llamado desde una Edge Function de Supabase con un cron diario; las plantillas y el consentimiento ya quedan listos para eso.
+
+## Exportaciones y agenda
+
 - Las exportaciones descargan CSV. Incluyen datos personales y de contacto, por lo que deben guardarse y compartirse con cuidado.
 - La agenda permite filtrar turnos por texto y estado, y evita asignar el mismo horario a dos turnos activos.
 

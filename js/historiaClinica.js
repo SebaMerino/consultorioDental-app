@@ -15,6 +15,7 @@ const HC_TIPOS = {
   tratamiento: 'Tratamiento',
   odontograma: 'Odontograma',
   evolucion: 'Evolución',
+  adjunto: 'Archivo',
   anulacion: 'Anulación'
 };
 
@@ -113,6 +114,8 @@ async function anularAsientoHC(asientoId) {
 
   if (detPacId === p.id) {
     renderDetTrats();
+    const arch = document.getElementById('det-archivos');
+    if (arch && arch.style.display === 'block') renderArchivos();
     const hist = document.getElementById('det-historial');
     if (hist && hist.style.display === 'block') renderHistorialPaciente(p.id);
   }
@@ -148,6 +151,10 @@ function describirAsiento(h) {
   if (h.tipo === 'odontograma') {
     return 'Pieza ' + c.pieza + ': ' + describirPiezaHC(c.pieza, c.antes) + ' → ' + describirPiezaHC(c.pieza, c.despues);
   }
+  if (h.tipo === 'adjunto') {
+    const cat = typeof ADJ_CATEGORIAS !== 'undefined' ? (ADJ_CATEGORIAS[c.categoria] || 'Archivo') : 'Archivo';
+    return cat + ': ' + (c.nombre || 'archivo') + (c.sha256 ? ' (SHA-256 ' + c.sha256.slice(0, 12) + '…)' : '');
+  }
   if (h.tipo === 'anulacion') {
     return 'Anula el asiento #' + h.anula_id + '. Motivo: ' + (c.motivo || '');
   }
@@ -175,7 +182,7 @@ function htmlHistoriaClinica(pacienteId) {
     const puedeAnular = h.tipo !== 'anulacion' && !anulado;
     return '<li class="hc-item hc-' + h.tipo + (anulado ? ' is-anulado' : '') + '">' +
       '<div class="hc-item-top">' +
-      '<span class="badge ' + (h.tipo === 'anulacion' ? 'b-red' : h.tipo === 'odontograma' ? 'b-blue' : 'b-ok') + '">' + escapeHtml(HC_TIPOS[h.tipo] || h.tipo) + '</span>' +
+      '<span class="badge ' + (h.tipo === 'anulacion' ? 'b-red' : h.tipo === 'odontograma' ? 'b-blue' : h.tipo === 'adjunto' ? 'b-neutral' : 'b-ok') + '">' + escapeHtml(HC_TIPOS[h.tipo] || h.tipo) + '</span>' +
       '<span class="hc-id num">#' + h.id + '</span>' +
       (anulado ? '<span class="badge b-red">Anulado</span>' : '') +
       (puedeAnular ? '<button type="button" class="hc-anular" onclick="anularAsientoHC(' + h.id + ')">Anular</button>' : '') +
