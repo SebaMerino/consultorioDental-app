@@ -380,28 +380,6 @@
   </div>
   <div id="det-odonto" style="display:none">
     <div class="odonto-wrap" data-tool="cara">
-      <div class="odg-toolbar" role="toolbar" aria-label="Herramientas del odontograma">
-        <div class="odg-group">
-          <span class="odg-group-label">Caras</span>
-          <div class="odonto-selector">
-            <button type="button" class="odonto-opt opt-caries active-opt" aria-pressed="true" onclick="setEstado('caries')"><span class="opt-swatch sw-rojo" aria-hidden="true"></span>Caries</button>
-            <button type="button" class="odonto-opt opt-obturacion" aria-pressed="false" onclick="setEstado('obturacion')"><span class="opt-swatch sw-azul" aria-hidden="true"></span>Obturación</button>
-            <button type="button" class="odonto-opt opt-sellante" aria-pressed="false" onclick="setEstado('sellante')"><span class="opt-swatch sw-azul-soft" aria-hidden="true"></span>Sellante</button>
-          </div>
-        </div>
-        <div class="odg-group">
-          <span class="odg-group-label">Pieza completa</span>
-          <div class="odonto-selector">
-            <button type="button" class="odonto-opt opt-extraccion" aria-pressed="false" onclick="setEstado('extraccion')"><svg class="ico od-ico-rojo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Extracción ind.</button>
-            <button type="button" class="odonto-opt opt-ausente" aria-pressed="false" onclick="setEstado('ausente')"><svg class="ico od-ico-azul" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Ausente</button>
-            <button type="button" class="odonto-opt opt-endodoncia" aria-pressed="false" onclick="setEstado('endodoncia')"><svg class="ico od-ico-azul" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/></svg>Endodoncia</button>
-            <button type="button" class="odonto-opt opt-corona" aria-pressed="false" onclick="setEstado('corona')"><svg class="ico od-ico-azul" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>Corona</button>
-            <button type="button" class="odonto-opt opt-implante" aria-pressed="false" onclick="setEstado('implante')"><svg class="ico od-ico-azul" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6M8.5 8h7M9 12h6M9.5 16h5M12 16v4"/></svg>Implante</button>
-            <button type="button" class="odonto-opt opt-sano" aria-pressed="false" onclick="setEstado('sano')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4-4L14 6l4 4-7 7M11 21h10M9 8l7 7"/></svg>Borrar</button>
-          </div>
-        </div>
-      </div>
-
       <div class="odg-legend">
         <span><i class="dot-rojo"></i>Rojo: patología / a realizar</span>
         <span><i class="dot-azul"></i>Azul: existente / realizado</span>
@@ -433,6 +411,27 @@
           <div class="odonto-row odg-quad" id="od-inf-der" data-label="Q4 · Inf. derecho"></div>
           <div class="odg-midline" aria-hidden="true"></div>
           <div class="odonto-row odg-quad" id="od-inf-izq" data-label="Q3 · Inf. izquierdo"></div>
+        </div>
+      </div>
+      <div class="odg-toolbar" role="toolbar" aria-label="Herramientas del odontograma">
+        <div class="odg-group">
+          <span class="odg-group-label">Caras</span>
+          <div class="odonto-selector">
+            <button type="button" class="odonto-opt opt-caries active-opt" aria-pressed="true" onclick="setEstado('caries')"><span class="opt-swatch sw-rojo" aria-hidden="true"></span>Caries</button>
+            <button type="button" class="odonto-opt opt-obturacion" aria-pressed="false" onclick="setEstado('obturacion')"><span class="opt-swatch sw-azul" aria-hidden="true"></span>Obturación</button>
+            <button type="button" class="odonto-opt opt-sellante" aria-pressed="false" onclick="setEstado('sellante')"><span class="opt-swatch sw-azul-soft" aria-hidden="true"></span>Sellante</button>
+          </div>
+        </div>
+        <div class="odg-group">
+          <span class="odg-group-label">Pieza completa</span>
+          <div class="odonto-selector">
+            <button type="button" class="odonto-opt opt-extraccion" aria-pressed="false" onclick="setEstado('extraccion')"><svg class="ico od-ico-rojo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Extracción ind.</button>
+            <button type="button" class="odonto-opt opt-ausente" aria-pressed="false" onclick="setEstado('ausente')"><svg class="ico od-ico-azul" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Ausente</button>
+            <button type="button" class="odonto-opt opt-endodoncia" aria-pressed="false" onclick="setEstado('endodoncia')"><svg class="ico od-ico-azul" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/></svg>Endodoncia</button>
+            <button type="button" class="odonto-opt opt-corona" aria-pressed="false" onclick="setEstado('corona')"><svg class="ico od-ico-azul" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>Corona</button>
+            <button type="button" class="odonto-opt opt-implante" aria-pressed="false" onclick="setEstado('implante')"><svg class="ico od-ico-azul" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6M8.5 8h7M9 12h6M9.5 16h5M12 16v4"/></svg>Implante</button>
+            <button type="button" class="odonto-opt opt-sano" aria-pressed="false" onclick="setEstado('sano')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4-4L14 6l4 4-7 7M11 21h10M9 8l7 7"/></svg>Borrar</button>
+          </div>
         </div>
       </div>
       <div class="odonto-hint">Elegí una herramienta y tocá la cara (O/I, V, M, D, L/P) o la pieza. Tocar de nuevo con la misma herramienta la quita.</div>

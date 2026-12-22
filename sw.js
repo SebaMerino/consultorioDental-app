@@ -1,6 +1,6 @@
 // Se sube la versión del cache cada vez que cambian los archivos de la app,
 // para forzar a los navegadores a descargar la versión nueva.
-const CACHE = 'consultorio-v31';
+const CACHE = 'consultorio-v32';
 
 // Cache aparte para Google Fonts (Plus Jakarta Sans + JetBrains Mono).
 // Se conserva entre versiones para que la tipografía funcione offline.

@@ -5489,3 +5489,6 @@ body.compacto .view-heading .eyebrow { display: none; }
 body.compacto .view-heading h1 { font-size: 1.5rem; }
 body.compacto .todo-grid { margin-bottom: 12px; }
 body.compacto .agenda-filters { margin-bottom: 12px; }
+
+/* Las herramientas van debajo del odontograma */
+.odg-chart + .odg-toolbar { margin-top: var(--sp-4); }
