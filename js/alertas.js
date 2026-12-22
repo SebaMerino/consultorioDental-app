@@ -68,6 +68,12 @@ function renderAlertas() {
         '</div>'
       ).join('') :
       emptyState('checkCircle', 'Sin ausencias reiteradas', 'Ningún paciente acumula 2 o más inasistencias.');
+
+    // 4. Recordatorios por email de los turnos de mañana
+    if (typeof renderRecordatoriosEmail === 'function') renderRecordatoriosEmail();
+
+    // 5. Cumpleaños de hoy y de los próximos días
+    if (typeof renderCumpleanos === 'function') renderCumpleanos();
   }
 
   async function resetAusencias(pid) {

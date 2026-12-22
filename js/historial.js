@@ -23,7 +23,11 @@ const etiquetasHistorial = {
 async function renderHistorialPaciente(id) {
   const contenedor = document.getElementById('dp-historial');
   if (!contenedor) return;
-  contenedor.innerHTML = '<div class="empty" role="status">Cargando historial…</div>';
+  // Historia clínica inalterable (asientos clínicos) arriba; abajo, el
+  // registro técnico de qué campos de la ficha cambiaron.
+  const hc = hcDisponible ? htmlHistoriaClinica(id) +
+    '<div class="sec" style="margin-top:24px">' + icon('history') + 'Cambios en los datos de la ficha</div>' : '';
+  contenedor.innerHTML = hc + '<div class="empty" role="status">Cargando historial…</div>';
 
   const { data, error } = await supabaseClient
     .from('auditoria_cambios')
@@ -35,16 +39,16 @@ async function renderHistorialPaciente(id) {
 
   if (error) {
     console.error('Error cargando historial del paciente:', error.message);
-    contenedor.innerHTML = emptyState('alert', 'No se pudo cargar el historial', 'Aplicá supabase/migracion_mejoras.sql en Supabase y volvé a intentar.');
+    contenedor.innerHTML = hc + emptyState('alert', 'No se pudo cargar el historial', 'Aplicá supabase/migracion_mejoras.sql en Supabase y volvé a intentar.');
     return;
   }
 
   if (!data.length) {
-    contenedor.innerHTML = emptyState('history', 'Sin cambios registrados', 'Cada modificación de la ficha quedará registrada en esta línea de tiempo.');
+    contenedor.innerHTML = hc + emptyState('history', 'Sin cambios registrados', 'Cada modificación de la ficha quedará registrada en esta línea de tiempo.');
     return;
   }
 
-  contenedor.innerHTML = '<ol class="history-list">' + data.map(item => {
+  contenedor.innerHTML = hc + '<ol class="history-list">' + data.map(item => {
     const fecha = new Date(item.created_at).toLocaleString('es-AR', {
       dateStyle: 'medium',
       timeStyle: 'short'

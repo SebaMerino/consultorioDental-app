@@ -1,6 +1,6 @@
 // Se sube la versión del cache cada vez que cambian los archivos de la app,
 // para forzar a los navegadores a descargar la versión nueva.
-const CACHE = 'consultorio-v27';
+const CACHE = 'consultorio-v30';
 
 // Cache aparte para Google Fonts (Plus Jakarta Sans + JetBrains Mono).
 // Se conserva entre versiones para que la tipografía funcione offline.
@@ -27,6 +27,9 @@ const ASSETS = [
   './js/dashboard.js',
   './js/alertas.js',
   './js/exportaciones.js',
+  './js/historiaClinica.js',
+  './js/archivos.js',
+  './js/emails.js',
   './js/historial.js',
   './js/pwa.js',
   './js/modales.js',
@@ -41,7 +44,8 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+  // cache: 'reload' evita precargar copias viejas de la caché HTTP del navegador.
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))));
   self.skipWaiting();
 });
 

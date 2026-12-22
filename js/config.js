@@ -4,6 +4,12 @@
 
 function abrirConfig() {
     document.getElementById('cfg-dra').value = config.dra;
+    const mat = document.getElementById('cfg-matricula');
+    if (mat) {
+      mat.value = config.matricula || '';
+      mat.disabled = !hcDisponible;
+      mat.placeholder = hcDisponible ? 'Ej: MP 12345' : 'Se habilita al aplicar migracion_historia_clinica.sql';
+    }
     document.getElementById('cfg-desde').value = config.desde;
     document.getElementById('cfg-hasta').value = config.hasta;
     renderCfgDias();
@@ -57,6 +63,8 @@ function abrirConfig() {
   
   async function guardarConfig() {
     config.dra = normalizarTexto(document.getElementById('cfg-dra').value) || config.dra;
+    const mat = document.getElementById('cfg-matricula');
+    if (mat && hcDisponible) config.matricula = normalizarTexto(mat.value);
     config.desde = document.getElementById('cfg-desde').value;
     config.hasta = document.getElementById('cfg-hasta').value;
 

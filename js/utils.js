@@ -279,6 +279,8 @@ function linkWhatsAppTurno(t, tipo = 'recordatorio') {
 function linkEmailTurno(t) {
   const paciente = pacientes.find(p => p.id === t.pacId);
   if (!paciente || !validarEmailOpcional(paciente.email) || !paciente.email) return '';
+  // Si están cargadas las plantillas de email (emails.js), se usan.
+  if (typeof emailRecordatorio === 'function') return linkGmail(emailRecordatorio(t, paciente));
 
   const fecha = parseDate(t.fecha).toLocaleDateString('es-AR', {
     weekday: 'long',

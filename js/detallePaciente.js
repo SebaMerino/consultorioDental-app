@@ -56,6 +56,7 @@ function renderDatosPaciente(p) {
         '<div class="fg" style="margin:0"><label for="edit-os">Obra social</label><input id="edit-os" class="form-input" value="' + escapeHtml(p.obraSocial || '') + '" /></div>' +
         '<div class="fg" style="margin:0"><label for="edit-obs">Observaciones</label><textarea id="edit-obs" class="form-input" style="min-height:70px">' + escapeHtml(p.obs || '') + '</textarea></div>' +
       '</div>' +
+      (extrasDisponibles ? '<label class="check-consent"><input id="edit-promos" type="checkbox"' + (p.aceptaPromos ? ' checked' : '') + '><span>Acepta recibir novedades y promociones del consultorio por email</span></label>' : '') +
       '<div class="detail-actions">' +
         '<button class="btn btn-green" style="flex:1;min-height:42px" onclick="guardarDatosPaciente()">' + icon('check') + 'Guardar cambios</button>' +
         '<button class="btn btn-del" style="flex:1;min-height:42px" onclick="eliminarPaciente(' + p.id + ')">' + icon('trash') + 'Eliminar</button>' +
@@ -104,6 +105,8 @@ async function guardarDatosPaciente() {
   p.nac = document.getElementById('edit-nac').value;
   p.obraSocial = normalizarObraSocial(document.getElementById('edit-os').value);
   p.obs = normalizarTexto(document.getElementById('edit-obs').value);
+  const promos = document.getElementById('edit-promos');
+  if (promos) p.aceptaPromos = promos.checked;
 
   if (!await save()) return;
   renderPacientes();
@@ -116,7 +119,9 @@ async function eliminarPaciente(id) {
   const p = pacientes.find(x => x.id === id);
   if (!p) return;
 
-  if (!confirm('¿Seguro que querés eliminar a ' + p.nombre + '?')) return;
+  const aviso = hcDisponible && asientosDePaciente(id).length ?
+    '\n\nSu historia clínica (' + asientosDePaciente(id).length + ' asientos) se conserva igual, como exige la ley.' : '';
+  if (!confirm('¿Seguro que querés eliminar a ' + p.nombre + '?' + aviso)) return;
 
   try {
     await AppState.eliminarPaciente(id);
@@ -135,7 +140,7 @@ function switchDetTab(tab) {
   const activeBtn = document.querySelector('[onclick="switchDetTab(\'' + tab + '\')"]');
   if (activeBtn) activeBtn.classList.add('active');
 
-  ['det-datos', 'det-odonto', 'det-trats', 'det-pagos', 'det-turnos', 'det-historial'].forEach(id => {
+  ['det-datos', 'det-odonto', 'det-trats', 'det-archivos', 'det-pagos', 'det-turnos', 'det-historial'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });
@@ -150,6 +155,9 @@ function switchDetTab(tab) {
   } else if (tab === 'trats') {
     document.getElementById('det-trats').style.display = 'block';
     renderDetTrats();
+  } else if (tab === 'archivos') {
+    document.getElementById('det-archivos').style.display = 'block';
+    renderArchivos();
   } else if (tab === 'pagos') {
     document.getElementById('det-pagos').style.display = 'block';
     renderDetPagos();
@@ -175,7 +183,19 @@ function renderDetTrats() {
         const caras = Array.isArray(t.caras) && t.caras.length ? ' · ' + t.caras.join('') : '';
         piezas = '<div class="trat-piezas">' + icon('tooth') + '<span class="num">Pieza' + (t.piezas.length > 1 ? 's ' : ' ') + t.piezas.join(', ') + '</span>' + escapeHtml(caras) + '</div>';
       }
-      return '<div class="trat-item"><div class="trat-fecha">' + fmtFecha(t.fecha) + '</div><div class="trat-nombre">' + escapeHtml(t.nombre) + '</div>' + piezas + (t.nota ? '<div class="trat-nota">' + escapeHtml(t.nota) + '</div>' : '') + '</div>';
+      let meta = '';
+      if (t.hcId) {
+        meta = '<div class="trat-meta">' + icon('shield') + '<span>Asiento <span class="num">#' + t.hcId + '</span> · ' +
+          escapeHtml(fmtFechaHora(t.registrado)) + (t.autor ? ' · ' + escapeHtml(t.autor) : '') + '</span>' +
+          (!t.anulado ? '<button type="button" class="hc-anular" onclick="anularAsientoHC(' + t.hcId + ')">Anular</button>' : '') + '</div>';
+      } else if (hcDisponible) {
+        meta = '<div class="trat-meta is-legacy">Registro anterior a la historia clínica inalterable</div>';
+      }
+      const anulado = t.anulado ?
+        '<div class="hc-anulado-motivo">Anulado el ' + escapeHtml(fmtFechaHora(t.anulado.registrado)) + ': ' + escapeHtml(t.anulado.motivo) + '</div>' : '';
+      return '<div class="trat-item' + (t.anulado ? ' is-anulado' : '') + '"><div class="trat-fecha">' + fmtFecha(t.fecha) + '</div><div class="trat-nombre">' + escapeHtml(t.nombre) +
+        (t.anulado ? ' <span class="badge b-red">Anulado</span>' : '') + '</div>' + piezas +
+        (t.nota ? '<div class="trat-nota">' + escapeHtml(t.nota) + '</div>' : '') + anulado + meta + '</div>';
     }).join('') :
     emptyState('clipboard', 'Sin tratamientos registrados', 'Registrá el primero con el formulario de abajo.');
 }
@@ -327,7 +347,19 @@ async function agregarTrat() {
   if (tipo) trat.tipo = tipo;
   if (piezas.length) trat.piezas = piezas;
   if (caras.length) trat.caras = caras;
-  p.tratamientos.unshift(trat);
+
+  if (hcDisponible) {
+    // Historia clínica inalterable: el tratamiento queda como asiento
+    // con hora, autor y código de integridad. Si falla, no se toca nada.
+    const contenido = { nombre: trat.nombre, nota: trat.nota };
+    if (trat.tipo) contenido.tipo = trat.tipo;
+    if (trat.piezas) contenido.piezas = trat.piezas;
+    if (trat.caras) contenido.caras = trat.caras;
+    const asiento = await registrarAsiento(p, 'tratamiento', contenido, fecha);
+    if (!asiento) return;
+  } else {
+    p.tratamientos.unshift(trat);
+  }
 
   const cambioOdonto = aplicarPrestacionEnOdontograma(p, tipo, piezas, caras);
 

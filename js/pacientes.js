@@ -30,7 +30,7 @@ function renderPacientes() {
             '</div>' +
             '<div class="patient-side">' +
               (deuda > 0 ? '<span class="badge b-red num">' + fmtMonto(deuda) + '</span>' : deuda < 0 ? '<span class="badge b-ok">A favor</span>' : '<span class="badge b-ok">' + icon('check') + 'Al día</span>') +
-              '<small>' + p.tratamientos.length + ' trat.</small>' +
+              '<small>' + tratamientosVigentes(p).length + ' trat.</small>' +
             '</div>' +
           '</div>' +
           '<div class="patient-foot">' + icon('calendar') + (ul ? turnoLabel + ': <strong>' + fmtFecha(ul.fecha) + '</strong>' : 'Sin turnos registrados') + '</div>' +
@@ -51,6 +51,10 @@ function renderPacientes() {
       if (campo) campo.value = '';
     });
     limpiarErroEnFormulario(['np-nombre', 'np-dni', 'np-tel', 'np-email', 'np-nac', 'np-os', 'np-obs']);
+    const promos = document.getElementById('np-promos');
+    if (promos) promos.checked = false;
+    const promosWrap = document.getElementById('np-promos-wrap');
+    if (promosWrap) promosWrap.hidden = !extrasDisponibles;
 
     const boton = document.getElementById('btn-guardar-paciente');
     if (boton) {
@@ -109,6 +113,7 @@ function renderPacientes() {
         nac: document.getElementById('np-nac').value,
         obraSocial: normalizarObraSocial(document.getElementById('np-os').value),
         obs: normalizarTexto(document.getElementById('np-obs').value),
+        aceptaPromos: !!(document.getElementById('np-promos') || {}).checked,
         odontograma: {},
         ausencias: 0,
         tratamientos: [],

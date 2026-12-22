@@ -281,6 +281,8 @@
   <div class="sec" style="margin-top:0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Turnos de hoy</div><div id="alerta-hoy"></div>
   <div class="sec"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z"/></svg>Confirmaciones pendientes (en 2 días)</div><div id="alerta-confirm"></div>
   <div class="sec"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>Pacientes con ausencias reiteradas</div><div id="alerta-ausencias"></div>
+  <div class="sec"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>Recordatorios por email (turnos de mañana)</div><div id="alerta-emails"></div>
+  <div class="sec"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0M12 12V8M12 5.5v-.01"/></svg>Cumpleaños (próximos 7 días)</div><div id="alerta-cumples"></div>
 </div>
 </main><!-- /app-main-content -->
 </div><!-- /app-layout -->
@@ -330,6 +332,7 @@
     <div class="fg"><label for="np-tel">Teléfono WhatsApp *</label><input id="np-tel" class="num" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="2615551234"></div>
   </div>
   <div class="fg"><label for="np-email">Email para recordatorios</label><input id="np-email" type="email" autocomplete="email" placeholder="paciente@ejemplo.com"></div>
+  <label class="check-consent" id="np-promos-wrap"><input id="np-promos" type="checkbox"><span>Acepta recibir novedades y promociones del consultorio por email. Puede darse de baja cuando quiera.</span></label>
   <div class="fg-row">
     <div class="fg"><label for="np-nac">Fecha de nacimiento</label><input id="np-nac" type="date" min="1900-01-01"></div>
     <div class="fg"><label for="np-os">Obra Social</label><input id="np-os" type="text" placeholder="Ej: OSDE, PAMI, Particular..."></div>
@@ -359,6 +362,7 @@
     <button class="modal-tab active" onclick="switchDetTab('datos')">Datos</button>
     <button class="modal-tab" onclick="switchDetTab('odonto')">Odontograma</button>
     <button class="modal-tab" onclick="switchDetTab('trats')">Tratamientos</button>
+    <button class="modal-tab" onclick="switchDetTab('archivos')">Archivos</button>
     <button class="modal-tab" onclick="switchDetTab('pagos')">Pagos</button>
     <button class="modal-tab" onclick="switchDetTab('turnos')">Turnos</button>
     <button class="modal-tab" onclick="switchDetTab('historial')">Historial</button>
@@ -458,6 +462,34 @@
       <button class="btn btn-green" onclick="agregarTrat()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Agregar tratamiento</button>
     </div>
   </div>
+  <div id="det-archivos" style="display:none">
+    <div id="adj-panel" class="adj-panel">
+      <div id="adj-drop" class="adj-drop" ondragover="onDragArchivos(event, true)" ondragleave="onDragArchivos(event, false)" ondrop="onDropArchivos(event)">
+        <svg class="ico adj-drop-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
+        <div class="adj-drop-text"><strong>Arrastrá archivos acá</strong><span>o usá los botones. Radiografías, fotos y estudios: png, jpg, jpeg, pdf, doc, docx, xls, xlsx (hasta 20 MB).</span></div>
+        <div class="adj-drop-actions">
+          <button type="button" class="btn btn-green" onclick="abrirSelectorArchivos(false)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>Subir archivo</button>
+          <button type="button" class="btn" onclick="abrirSelectorArchivos(true)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5Z"/><circle cx="12" cy="13" r="3.5"/></svg>Sacar foto</button>
+        </div>
+        <input id="adj-input" type="file" multiple accept=".png,.jpg,.jpeg,.pdf,.doc,.docx,.xls,.xlsx,image/png,image/jpeg,application/pdf" hidden onchange="onArchivosElegidos(this)">
+        <input id="adj-camara" type="file" accept="image/*" capture="environment" hidden onchange="onArchivosElegidos(this)">
+      </div>
+      <div class="adj-opciones">
+        <select id="adj-categoria" class="inline-input" aria-label="Tipo de archivo">
+          <option value="radiografia">Radiografía</option>
+          <option value="foto">Foto clínica</option>
+          <option value="estudio">Estudio / informe</option>
+          <option value="consentimiento">Consentimiento</option>
+          <option value="receta">Receta / orden</option>
+          <option value="otro">Otro</option>
+        </select>
+        <input id="adj-fecha" class="inline-input" type="date" aria-label="Fecha del estudio">
+        <input id="adj-nota" class="inline-input" type="text" placeholder="Nota (ej: periapical 36, control post endodoncia)" aria-label="Nota del archivo">
+      </div>
+      <div id="adj-estado" class="adj-estado" role="status" aria-live="polite"></div>
+    </div>
+    <div id="dp-archivos"></div>
+  </div>
   <div id="det-pagos" style="display:none">
     <div id="dp-deuda" class="deuda-box"></div><div id="dp-pagos"></div>
     <div class="form-panel">
@@ -483,6 +515,41 @@
   </div>
 </div></div>
 
+<!-- MODAL CAMPAÑA / PLANTILLAS DE EMAIL -->
+<div class="modal-bg" id="m-campana"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-campana-title" tabindex="-1">
+  <div class="modal-handle"></div>
+  <div class="modal-scroll">
+  <div class="modal-title"><span class="modal-title-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></span><span id="modal-campana-title">Emails a pacientes</span></div>
+  <div id="cp-aviso-migracion" class="alert-note" hidden>Para guardar las plantillas y el consentimiento de cada paciente, aplicá <strong>supabase/migracion_archivos_y_emails.sql</strong> en Supabase.</div>
+
+  <div class="sec" style="margin-top:0">Campaña promocional</div>
+  <p class="hc-note">Sólo se envía a pacientes que aceptaron recibir promociones. Al final se agrega automáticamente cómo darse de baja. Podés usar <code>{nombre}</code> y <code>{profesional}</code>.</p>
+  <div class="fg"><label for="cp-asunto">Asunto</label><input id="cp-asunto" type="text" oninput="this.classList.remove('input-error')" placeholder="Ej: 20% off en blanqueamiento este mes"></div>
+  <div class="fg"><label for="cp-cuerpo">Mensaje</label><textarea id="cp-cuerpo" oninput="this.classList.remove('input-error')" style="min-height:140px"></textarea></div>
+  <div id="cp-resumen" class="email-resumen" style="margin-bottom:8px"></div>
+  <div id="cp-acciones" class="cp-acciones">
+    <button type="button" class="btn btn-green" onclick="abrirCampanaCCO()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>Un email a todos (CCO)</button>
+    <button type="button" class="btn" onclick="copiarEmailsCampana()">Copiar emails</button>
+  </div>
+  <ul id="cp-destinatarios" class="cp-lista"></ul>
+
+  <div class="sec">Plantilla del recordatorio de turno</div>
+  <p class="hc-note">Se usa en el botón Email de la agenda y en Alertas. Podés usar <code>{nombre}</code>, <code>{fecha}</code>, <code>{hora}</code> y <code>{profesional}</code>.</p>
+  <div class="fg"><label for="rp-asunto">Asunto</label><input id="rp-asunto" type="text"></div>
+  <div class="fg"><label for="rp-cuerpo">Mensaje</label><textarea id="rp-cuerpo" style="min-height:120px"></textarea></div>
+
+  <div class="sec">Plantilla del saludo de cumpleaños</div>
+  <p class="hc-note">Se usa en Alertas → Cumpleaños, por email o WhatsApp (por WhatsApp va sólo el mensaje). Podés usar <code>{nombre}</code> y <code>{profesional}</code>.</p>
+  <div class="fg"><label for="cu-asunto">Asunto</label><input id="cu-asunto" type="text"></div>
+  <div class="fg"><label for="cu-cuerpo">Mensaje</label><textarea id="cu-cuerpo" style="min-height:120px"></textarea></div>
+
+  <div class="modal-actions">
+    <button type="button" class="btn" onclick="cerrarModal('m-campana')">Cerrar</button>
+    <button type="button" class="btn btn-green" onclick="guardarPlantillasEmail()">Guardar plantillas</button>
+  </div>
+  </div>
+</div></div>
+
 <!-- MODAL CONFIG -->
 <div class="modal-bg" id="m-horarios"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-config-title" tabindex="-1">
   <div class="modal-handle"></div>
@@ -490,6 +557,8 @@
   <div class="modal-title"><span class="modal-title-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span id="modal-config-title">Configuración del consultorio</span></div>
   <div class="sec" style="margin-top:0">Nombre de la doctora</div>
   <div class="fg"><input id="cfg-dra" type="text" placeholder="Ej: PERALTA PILAR" aria-label="Nombre de la doctora"></div>
+  <div class="sec">Matrícula profesional</div>
+  <div class="fg"><input id="cfg-matricula" type="text" placeholder="Ej: MP 12345" aria-label="Matrícula profesional" autocomplete="off"><small class="fg-help">Figura como autor en cada asiento de la historia clínica.</small></div>
   <div class="sec">Días de atención</div>
   <div class="horario-grid" id="cfg-dias"></div>
   <div class="sec">Horario de atención</div>
@@ -510,6 +579,16 @@
 </div></div>
 
 <!-- Conexión a Supabase: debe ir antes que cualquier script que use la base -->
+<!-- VISOR DE IMÁGENES DE LA FICHA -->
+<div id="adj-visor" class="adj-visor" hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="adj-visor-titulo" onclick="if(event.target===this)cerrarVisorAdjunto()" onkeydown="if(event.key==='Escape')cerrarVisorAdjunto()">
+  <div class="adj-visor-bar">
+    <span id="adj-visor-titulo" class="adj-visor-titulo"></span>
+    <button type="button" id="adj-visor-descargar" class="btn">Descargar</button>
+    <button type="button" class="btn" onclick="cerrarVisorAdjunto()" aria-label="Cerrar visor">Cerrar</button>
+  </div>
+  <img id="adj-visor-img" class="adj-visor-img" alt="">
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabaseClient.js"></script>
 
@@ -527,6 +606,9 @@
 <script src="js/dashboard.js"></script>
 <script src="js/alertas.js"></script>
 <script src="js/exportaciones.js"></script>
+<script src="js/historiaClinica.js"></script>
+<script src="js/archivos.js"></script>
+<script src="js/emails.js"></script>
 <script src="js/historial.js"></script>
 <script src="js/pwa.js"></script>
 <script src="js/modales.js"></script>
