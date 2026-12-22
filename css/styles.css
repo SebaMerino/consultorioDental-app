@@ -122,48 +122,48 @@
 }
 
 body.dark-theme {
-  --brand-50: #132826;
-  --brand-100: #173532;
-  --brand-200: #24504A;
+  --brand-50: #18211F;
+  --brand-100: #1C2B29;
+  --brand-200: #26443F;
   --brand-300: #3B7C73;
   --brand-400: #4FA89C;
   --brand-500: #5DB8AB;
   --brand-600: #2A8478;
   --brand-700: #8ED2C6;
 
-  --sage-50: #142320;
-  --sage-100: #1A2E27;
+  --sage-50: #181C1B;
+  --sage-100: #1E2524;
   --sage-300: #3E6A52;
   --sage-500: #78B08F;
   --sage-700: #A9D3B8;
 
-  --bg-canvas: #0E1514;
-  --bg-surface: #151F1E;
-  --bg-surface-elevated: #1A2625;
-  --bg-sunken: #111A19;
-  --bg-hover: #1C2928;
-  --border-subtle: #243230;
-  --border-strong: #31433F;
-  --border-translucent: rgba(230, 238, 236, 0.07);
+  --bg-canvas: #111315;
+  --bg-surface: #1A1D20;
+  --bg-surface-elevated: #202428;
+  --bg-sunken: #15181A;
+  --bg-hover: #24282C;
+  --border-subtle: #2A2F34;
+  --border-strong: #383F45;
+  --border-translucent: rgba(236, 239, 241, 0.07);
 
-  --text-primary: #E6EEEC;
-  --text-secondary: #A9B7B3;
-  --text-tertiary: #889893;
+  --text-primary: #ECEFF1;
+  --text-secondary: #A9B1B7;
+  --text-tertiary: #8F989F;
 
-  --accent: #2A8478;
+  --accent: #278074;
   /* El teal de los botones no llega a 4.5:1 como texto sobre fondo oscuro */
-  --accent-text: #6CC3B6;
-  --accent-hover: #33978A;
-  --accent-soft: #173532;
-  --accent-soft-fg: #8ED2C6;
-  --accent-border: #28524D;
+  --accent-text: #6CC8BA;
+  --accent-hover: #319A8C;
+  --accent-soft: #1C2F2D;
+  --accent-soft-fg: #8ED6CA;
+  --accent-border: #2B514C;
 
-  --ok-fg: #7FD6A6;      --ok-bg: #16301F;      --ok-solid: #3FB27A;
-  --warn-fg: #F0C77A;    --warn-bg: #352914;    --warn-solid: #D39A33;
-  --info-fg: #94BEEA;    --info-bg: #172A3D;    --info-solid: #4C8BD0;
-  --neutral-fg: #AAB4B1; --neutral-bg: #212B2A; --neutral-solid: #6D7775;
-  --danger-fg: #F2A19B;  --danger-bg: #391D1C;  --danger-solid: #E0625B;
-  --violet-fg: #C2B6F0;  --violet-bg: #28233F;  --violet-solid: #9A88DB;
+  --ok-fg: #7FD6A6;      --ok-bg: #15291E;      --ok-solid: #3FB27A;
+  --warn-fg: #F0C77A;    --warn-bg: #2A2417;    --warn-solid: #D39A33;
+  --info-fg: #94BEEA;    --info-bg: #172536;    --info-solid: #4C8BD0;
+  --neutral-fg: #AEB5BA; --neutral-bg: #24282C; --neutral-solid: #6E767C;
+  --danger-fg: #F2A19B;  --danger-bg: #33201F;  --danger-solid: #E0625B;
+  --violet-fg: #C2B6F0;  --violet-bg: #252238;  --violet-solid: #9A88DB;
 
   --tone-0-bg: #1B3B37; --tone-0-fg: #9AD9CE;
   --tone-1-bg: #1C2F45; --tone-1-fg: #A5C7EC;
@@ -2904,9 +2904,9 @@ body {
   --odg-blue: #1D5FC9;
   --odg-blue-bg: #D7E4FA;
   --odg-blue-soft: #8FB1EA;
-  --odg-ink: #5E6A66;
-  --odg-tooth: #FFFFFF;
-  --odg-root: #F3EFE6;
+  --odg-ink: #A7AFB5;
+  --odg-tooth: #22262A;
+  --odg-root: #1B1E21;
   --pz: 40px;
 }
 
@@ -2916,9 +2916,9 @@ body.dark-theme {
   --odg-blue: #6E9CF0;
   --odg-blue-bg: #1E3152;
   --odg-blue-soft: #3F5F96;
-  --odg-ink: #A3AFAB;
-  --odg-tooth: #1F2A28;
-  --odg-root: #18211F;
+  --odg-ink: #A7AFB5;
+  --odg-tooth: #22262A;
+  --odg-root: #1B1E21;
 }
 
 .odonto-wrap {
@@ -3784,7 +3784,7 @@ body.dark-theme .chart-bar.highlight {
 }
 
 body.dark-theme .modal-bg {
-  background: rgba(2, 6, 6, 0.66);
+  background: rgba(4, 5, 6, 0.68);
 }
 
 .modal {
