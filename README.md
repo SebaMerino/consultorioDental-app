@@ -73,7 +73,8 @@ El guardado de pacientes, turnos y configuración envía sólo las filas que cam
 - Versión asistida: la app arma cada email y lo abre listo en Gmail; se envía con un clic. No hay envío automático todavía.
 - **Alertas → Recordatorios por email** lista los turnos de mañana de pacientes con email, y marca los que ya se prepararon.
 - **Campaña / plantillas**: envía promociones sólo a pacientes que aceptaron recibirlas (casilla en la ficha, Ley 25.326), siempre con el pie para darse de baja. Se puede preparar un email por paciente o uno solo con todos en copia oculta (CCO).
-- Las plantillas de recordatorio y promoción se guardan en `config.plantillas` y admiten `{nombre}`, `{profesional}`, `{fecha}` y `{hora}`.
+- **Alertas → Cumpleaños** muestra los cumpleaños de hoy y de los próximos 7 días (según la fecha de nacimiento) para mandar un saludo por email o WhatsApp. No es publicidad, así que no requiere la casilla de promociones.
+- Las plantillas de recordatorio, cumpleaños y promoción se guardan en `config.plantillas` y admiten `{nombre}`, `{profesional}`, `{fecha}` y `{hora}`.
 - Para que el envío sea automático hace falta un dominio propio y un proveedor de email (por ejemplo Resend) llamado desde una Edge Function de Supabase con un cron diario; las plantillas y el consentimiento ya quedan listos para eso.
 
 ## Exportaciones y agenda

@@ -16,6 +16,10 @@ const PLANTILLAS_DEFAULT = {
     asunto: 'Recordatorio de turno odontológico',
     cuerpo: 'Hola {nombre},\n\nTe recordamos tu turno con {profesional} el {fecha} a las {hora} hs.\n\nSi necesitás reprogramarlo, respondé este email o escribinos por WhatsApp.\n\n¡Te esperamos!'
   },
+  cumple: {
+    asunto: '¡Feliz cumpleaños, {nombre}!',
+    cuerpo: 'Hola {nombre},\n\nDesde el consultorio te deseamos un muy feliz cumpleaños. Que tengas un día hermoso, lleno de sonrisas.\n\nUn abrazo,\n{profesional}'
+  },
   promo: {
     asunto: '',
     cuerpo: 'Hola {nombre},\n\n\n\nSaludos,\n{profesional}'
@@ -156,6 +160,9 @@ function abrirCampanaEmail() {
   document.getElementById('cp-cuerpo').value = promo.cuerpo;
   document.getElementById('rp-asunto').value = rec.asunto;
   document.getElementById('rp-cuerpo').value = rec.cuerpo;
+  const cumple = plantilla('cumple');
+  document.getElementById('cu-asunto').value = cumple.asunto;
+  document.getElementById('cu-cuerpo').value = cumple.cuerpo;
   document.getElementById('cp-aviso-migracion').hidden = extrasDisponibles;
   ['cp-asunto', 'cp-cuerpo'].forEach(id => document.getElementById(id).classList.remove('input-error'));
   renderDestinatariosCampana();
@@ -246,6 +253,10 @@ async function guardarPlantillasEmail() {
       asunto: document.getElementById('rp-asunto').value.trim() || PLANTILLAS_DEFAULT.recordatorio.asunto,
       cuerpo: document.getElementById('rp-cuerpo').value.trim() || PLANTILLAS_DEFAULT.recordatorio.cuerpo
     },
+    cumple: {
+      asunto: document.getElementById('cu-asunto').value.trim() || PLANTILLAS_DEFAULT.cumple.asunto,
+      cuerpo: document.getElementById('cu-cuerpo').value.trim() || PLANTILLAS_DEFAULT.cumple.cuerpo
+    },
     promo: {
       asunto: document.getElementById('cp-asunto').value.trim(),
       cuerpo: document.getElementById('cp-cuerpo').value.trim()
@@ -254,9 +265,113 @@ async function guardarPlantillasEmail() {
   if (!extrasDisponibles) {
     mostrarMensaje('Plantillas aplicadas en esta sesión. Para guardarlas, aplicá migracion_archivos_y_emails.sql.', 'success', 5000);
     renderRecordatoriosEmail();
+    renderCumpleanos();
     return;
   }
   if (!await save()) return;
   mostrarMensaje('Plantillas guardadas.', 'success');
   renderRecordatoriosEmail();
+  renderCumpleanos();
+}
+
+// ------------------------------------------
+// Saludos de cumpleaños (panel en Alertas)
+// ------------------------------------------
+// No es publicidad: es un saludo personal, así que se ofrece a todos los
+// pacientes con fecha de nacimiento, por email o por WhatsApp.
+
+const CUMPLE_DIAS_ADELANTE = 7;
+
+function inicioDeHoy() {
+  return new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+}
+
+// Próximo cumpleaños (fecha local) a partir de hoy. Los nacidos un 29 de
+// febrero lo festejan el 28 en los años no bisiestos.
+function proximoCumple(nac) {
+  if (!nac || !/^\d{4}-\d{2}-\d{2}$/.test(nac)) return null;
+  const [, m, d] = nac.split('-').map(Number);
+  const base = inicioDeHoy();
+  const enAnio = anio => {
+    const ultimoDia = new Date(anio, m, 0).getDate();
+    return new Date(anio, m - 1, Math.min(d, ultimoDia));
+  };
+  let fecha = enAnio(base.getFullYear());
+  if (fecha < base) fecha = enAnio(base.getFullYear() + 1);
+  return fecha;
+}
+
+function cumpleanosProximos() {
+  return pacientes
+    .map(p => {
+      const fecha = proximoCumple(p.nac);
+      if (!fecha) return null;
+      const dias = Math.round((fecha - inicioDeHoy()) / 86400000);
+      const edad = fecha.getFullYear() - Number(p.nac.slice(0, 4));
+      return dias <= CUMPLE_DIAS_ADELANTE ? { p, fecha, dias, edad } : null;
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.dias - b.dias || a.p.nombre.localeCompare(b.p.nombre));
+}
+
+function claveCumple(p, fecha) {
+  const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+  return 'consultorio-saludo-cumple-' + (user ? user.id : 'local') + '-' + p.id + '-' + fecha.getFullYear();
+}
+
+function saludoEnviado(p, fecha) {
+  try {
+    return localStorage.getItem(claveCumple(p, fecha)) === '1';
+  } catch (e) {
+    return false;
+  }
+}
+
+function textoCumple(p) {
+  const pl = plantilla('cumple');
+  const datos = { nombre: primerNombre(p.nombre), profesional: nombreProfesionalActual() };
+  return { asunto: completarPlantilla(pl.asunto, datos), cuerpo: completarPlantilla(pl.cuerpo, datos) };
+}
+
+function abrirSaludoCumple(pacienteId, canal) {
+  const p = pacientes.find(x => x.id === pacienteId);
+  const fecha = p && proximoCumple(p.nac);
+  if (!p || !fecha) return;
+  const t = textoCumple(p);
+  if (canal === 'whatsapp') {
+    if (!p.tel) return;
+    window.open('https://wa.me/' + p.tel + '?text=' + encodeURIComponent(t.cuerpo), '_blank', 'noopener');
+  } else {
+    if (!p.email) return;
+    window.open(linkGmail({ to: p.email, asunto: t.asunto, cuerpo: t.cuerpo }), '_blank', 'noopener');
+  }
+  try {
+    localStorage.setItem(claveCumple(p, fecha), '1');
+  } catch (e) { /* sin almacenamiento local: sólo no se marca */ }
+  renderCumpleanos();
+}
+
+function renderCumpleanos() {
+  const cont = document.getElementById('alerta-cumples');
+  if (!cont) return;
+  const lista = cumpleanosProximos();
+  if (!lista.length) {
+    cont.innerHTML = emptyState('cake', 'Sin cumpleaños esta semana', 'Cargá la fecha de nacimiento en la ficha para que aparezcan acá.');
+    return;
+  }
+  cont.innerHTML = lista.map(({ p, fecha, dias, edad }) => {
+    const enviado = saludoEnviado(p, fecha);
+    const cuando = dias === 0 ? '¡Hoy!' : dias === 1 ? 'Mañana' :
+      fecha.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+    return '<div class="card turno-card ' + (enviado ? 'is-confirmado' : dias === 0 ? 'is-pendiente' : 'is-activo') + '"><div class="alert-item">' +
+      '<div class="avatar ' + avatarTone(p.nombre) + '" aria-hidden="true">' + escapeHtml(initials(p.nombre)) + '</div>' +
+      '<div class="alert-item-body">' +
+      '<div class="alert-item-title">' + escapeHtml(p.nombre) + '</div>' +
+      '<div class="alert-item-meta">' + escapeHtml(cuando) + ' · cumple ' + edad + ' · ' +
+      (enviado ? '<span class="badge b-ok">' + icon('check') + 'Saludo enviado</span>' : '<span class="badge b-neutral badge-dot">Sin saludar</span>') + '</div>' +
+      '<div class="turno-actions">' +
+      (p.email ? '<button type="button" class="btn-email" onclick="abrirSaludoCumple(' + p.id + ', \'email\')">' + icon('mail') + 'Saludo por email</button>' : '') +
+      (p.tel ? '<button type="button" class="btn-wa" onclick="abrirSaludoCumple(' + p.id + ', \'whatsapp\')">' + icon('message') + 'WhatsApp</button>' : '') +
+      '</div></div></div></div>';
+  }).join('');
 }

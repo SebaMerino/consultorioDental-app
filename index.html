@@ -282,6 +282,7 @@
   <div class="sec"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z"/></svg>Confirmaciones pendientes (en 2 días)</div><div id="alerta-confirm"></div>
   <div class="sec"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>Pacientes con ausencias reiteradas</div><div id="alerta-ausencias"></div>
   <div class="sec"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>Recordatorios por email (turnos de mañana)</div><div id="alerta-emails"></div>
+  <div class="sec"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0M12 12V8M12 5.5v-.01"/></svg>Cumpleaños (próximos 7 días)</div><div id="alerta-cumples"></div>
 </div>
 </main><!-- /app-main-content -->
 </div><!-- /app-layout -->
@@ -536,6 +537,11 @@
   <p class="hc-note">Se usa en el botón Email de la agenda y en Alertas. Podés usar <code>{nombre}</code>, <code>{fecha}</code>, <code>{hora}</code> y <code>{profesional}</code>.</p>
   <div class="fg"><label for="rp-asunto">Asunto</label><input id="rp-asunto" type="text"></div>
   <div class="fg"><label for="rp-cuerpo">Mensaje</label><textarea id="rp-cuerpo" style="min-height:120px"></textarea></div>
+
+  <div class="sec">Plantilla del saludo de cumpleaños</div>
+  <p class="hc-note">Se usa en Alertas → Cumpleaños, por email o WhatsApp (por WhatsApp va sólo el mensaje). Podés usar <code>{nombre}</code> y <code>{profesional}</code>.</p>
+  <div class="fg"><label for="cu-asunto">Asunto</label><input id="cu-asunto" type="text"></div>
+  <div class="fg"><label for="cu-cuerpo">Mensaje</label><textarea id="cu-cuerpo" style="min-height:120px"></textarea></div>
 
   <div class="modal-actions">
     <button type="button" class="btn" onclick="cerrarModal('m-campana')">Cerrar</button>
