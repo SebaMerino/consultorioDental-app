@@ -5492,3 +5492,8 @@ body.compacto .agenda-filters { margin-bottom: 12px; }
 
 /* Las herramientas van debajo del odontograma */
 .odg-chart + .odg-toolbar { margin-top: var(--sp-4); }
+
+/* Turnos de 15 minutos: una sola línea con hora y nombre */
+.ag-turno.is-corto { flex-direction: row; align-items: center; gap: 6px; padding-top: 0; padding-bottom: 0; }
+.ag-turno.is-corto .ag-turno-nombre { width: auto; flex: 1; min-width: 0; }
+.ag-turno.is-corto .ag-turno-motivo { display: none; }

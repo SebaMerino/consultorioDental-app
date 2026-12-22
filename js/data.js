@@ -85,6 +85,7 @@ function mapTurnoDesdeDB(row) {
     confirmado: !!row.confirmado,
     estado: row.estado,
     recurrente: row.recurrente || null,
+    duracion: Number(row.duracion) || 30,
     esSugerido: !!row.es_sugerido
   };
 }
@@ -102,6 +103,8 @@ function mapTurnoHaciaDB(t, incluirId = true) {
     recurrente: t.recurrente || null,
     es_sugerido: !!t.esSugerido
   };
+  // La columna existe sólo si se aplicó migracion_duracion_turnos.sql.
+  if (duracionDisponible) fila.duracion = Number(t.duracion) || 30;
   if (incluirId) fila.id = t.id;
   return fila;
 }
@@ -165,6 +168,8 @@ let hcDisponible = false;
 // true cuando se aplicó migracion_archivos_y_emails.sql (archivos,
 // consentimiento de promociones y plantillas de email).
 let extrasDisponibles = false;
+// true cuando se aplicó migracion_duracion_turnos.sql (columna duracion).
+let duracionDisponible = false;
 
 // Última versión guardada de cada fila, para mandar a Supabase sólo
 // lo que cambió (ver guardarEstadoActual).
@@ -198,6 +203,7 @@ function limpiarDatosEnMemoria() {
   historiaClinica = [];
   hcDisponible = false;
   extrasDisponibles = false;
+  duracionDisponible = false;
   if (typeof liberarArchivosEnMemoria === 'function') liberarArchivosEnMemoria();
   ultimoGuardado.pacientes.clear();
   ultimoGuardado.turnos.clear();
@@ -245,6 +251,14 @@ function limpiarDatosEnMemoria() {
 // solo los datos del usuario logueado: no hace falta filtrar por
 // user_id acá.
 
+// Detecta si la tabla turnos ya tiene la columna duracion. Sin la
+// migración la app sigue funcionando igual, con turnos de 30 minutos.
+async function detectarDuracion(filas) {
+  if (filas && filas.length) return Object.prototype.hasOwnProperty.call(filas[0], 'duracion');
+  const { error } = await supabaseClient.from('turnos').select('duracion').limit(1);
+  return !error;
+}
+
 async function cargarDatosDesdeSupabase() {
   const [pacRes, turRes, cfgRes, hcRes] = await Promise.all([
     supabaseClient.from('pacientes').select('*').order('id', { ascending: true }),
@@ -260,6 +274,7 @@ async function cargarDatosDesdeSupabase() {
   extrasDisponibles = !!(cfgRes.data && Object.prototype.hasOwnProperty.call(cfgRes.data, 'plantillas'));
   pacientes = (pacRes.data || []).map(mapPacienteDesdeDB);
   turnos = (turRes.data || []).map(mapTurnoDesdeDB);
+  duracionDisponible = await detectarDuracion(turRes.data);
   if (cfgRes.data) config = mapConfigDesdeDB(cfgRes.data);
 
   if (hcRes.error) {

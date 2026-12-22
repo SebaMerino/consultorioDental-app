@@ -243,6 +243,36 @@ function buscarTurnoEnHorario(turnosActuales, fecha, hora, excluirId) {
   );
 }
 
+// Minutos que ocupa un turno (30 si no tiene duración guardada).
+function duracionTurno(t) {
+  return Number(t && t.duracion) || 30;
+}
+
+function minutosDeHora(hora) {
+  const [h, m] = String(hora || '0:0').split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+
+function horaDeMinutos(min) {
+  return String(Math.floor(min / 60) % 24).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
+}
+
+// Turno activo que se pisa en parte con [hora, hora + duracion) ese día.
+function buscarTurnoSuperpuesto(turnosActuales, fecha, hora, duracion, excluirId) {
+  const ini = minutosDeHora(hora);
+  const fin = ini + (Number(duracion) || 30);
+  return turnosActuales.find(t => {
+    if (t.id === excluirId || t.fecha !== fecha || t.estado !== 'activo') return false;
+    const tIni = minutosDeHora(t.hora);
+    return tIni < fin && tIni + duracionTurno(t) > ini;
+  });
+}
+
+function textoSuperposicion(t) {
+  const pac = typeof pacientes !== 'undefined' ? pacientes.find(p => p.id === t.pacId) : null;
+  return (pac ? pac.nombre : 'otro paciente') + ' (' + t.hora + ' a ' + horaDeMinutos(minutosDeHora(t.hora) + duracionTurno(t)) + ' hs)';
+}
+
 function validarDni(valor) {
   const v = normalizarDni(valor);
   return v.length >= 7 && v.length <= 8;

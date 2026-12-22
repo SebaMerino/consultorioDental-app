@@ -17,6 +17,7 @@ const etiquetasHistorial = {
   confirmado: 'confirmación',
   estado: 'estado',
   recurrente: 'recurrencia',
+  duracion: 'duración',
   es_sugerido: 'sugerencia'
 };
 

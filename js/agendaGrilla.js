@@ -4,7 +4,7 @@
 // Sólo cambia cómo se ven y se ubican los turnos: usa los mismos datos
 // (turnos, pacientes, config) y las mismas funciones de guardado que la
 // lista. Los turnos no tienen duración guardada, así que cada uno se
-// dibuja como un bloque de AG_DURACION minutos.
+// dibuja con su duración (AG_DURACION minutos si no tiene una guardada).
 // ==========================================
 
 const AG_PASO = 15;            // minutos por fila de la grilla
@@ -137,7 +137,7 @@ function agCarriles(lista) {
       grupo = [];
     }
     grupo.push(t);
-    finGrupo = Math.max(finGrupo, ini + AG_DURACION);
+    finGrupo = Math.max(finGrupo, ini + duracionTurno(t));
   });
   if (grupo.length) grupos.push(grupo);
 
@@ -151,7 +151,7 @@ function agCarriles(lista) {
         c = finCarril.length;
         finCarril.push(0);
       }
-      finCarril[c] = ini + AG_DURACION;
+      finCarril[c] = ini + duracionTurno(t);
       res.set(t.id, { carril: c, total: 0, grupo: g });
     });
     const total = finCarril.length;
@@ -206,7 +206,7 @@ function renderAgendaGrilla() {
   let hasta = Math.ceil(agMin(config.hasta || '18:00') / 60) * 60;
   enVista.forEach(t => {
     desde = Math.min(desde, Math.floor(agMin(t.hora) / 60) * 60);
-    hasta = Math.max(hasta, Math.ceil((agMin(t.hora) + AG_DURACION) / 60) * 60);
+    hasta = Math.max(hasta, Math.ceil((agMin(t.hora) + duracionTurno(t)) / 60) * 60);
   });
   if (hasta <= desde) hasta = desde + 60;
   const filas = (hasta - desde) / AG_PASO;
@@ -232,13 +232,14 @@ function renderAgendaGrilla() {
       const pac = pacientes.find(p => p.id === t.pacId);
       const nombre = pac ? pac.nombre : 'Paciente';
       const top = ((agMin(t.hora) - desde) / AG_PASO) * AG_FILA_PX;
-      const h = (AG_DURACION / AG_PASO) * AG_FILA_PX - 2;
+      const dur = duracionTurno(t);
+      const h = (dur / AG_PASO) * AG_FILA_PX - 2;
       const c = carriles.get(t.id);
       const ancho = 100 / c.total;
       const movible = t.estado === 'activo' && t.fecha >= hoyS;
-      return '<button type="button" class="ag-turno ' + agEstadoClase(t) + (movible ? ' is-movible' : '') + '" data-id="' + t.id + '"' +
+      return '<button type="button" class="ag-turno ' + agEstadoClase(t) + (movible ? ' is-movible' : '') + (dur < 30 ? ' is-corto' : '') + '" data-id="' + t.id + '"' +
         ' style="top:' + top + 'px;height:' + h + 'px;left:calc(' + (c.carril * ancho) + '% + 2px);width:calc(' + ancho + '% - 4px)"' +
-        ' aria-label="' + escapeHtml(t.hora + ' ' + nombre + ', ' + (t.motivo || 'sin motivo') + ', ' + agEstadoTexto(t)) + '">' +
+        ' aria-label="' + escapeHtml(t.hora + ' a ' + agHora(agMin(t.hora) + dur) + ' ' + nombre + ', ' + (t.motivo || 'sin motivo') + ', ' + agEstadoTexto(t)) + '">' +
         '<span class="ag-turno-hora num">' + escapeHtml(t.hora) + '</span>' +
         '<span class="ag-turno-nombre">' + escapeHtml(nombre) + '</span>' +
         '<span class="ag-turno-motivo">' + escapeHtml(t.motivo || '') + '</span>' +
@@ -476,6 +477,8 @@ async function moverTurnoAgenda(id, fecha, hora) {
     mostrarError('Ese horario ya está ocupado' + (pac ? ' por ' + pac.nombre : '') + '.');
     return false;
   }
+  const superpuesto = buscarTurnoSuperpuesto(turnos, fecha, hora, duracionTurno(t), id);
+  if (superpuesto && !confirm('En ese horario se superpone con el turno de ' + textoSuperposicion(superpuesto) + '. ¿Moverlo igual?')) return false;
   if (!esHabilidado(fecha) && !confirm('Ese día no es laborable o está bloqueado. ¿Mover el turno igual?')) return false;
 
   const pac = pacientes.find(p => p.id === t.pacId);
@@ -516,7 +519,7 @@ function huecosLibres(dias = 7, maximo = 200) {
     for (let m = Math.ceil(desde / 30) * 30; m + AG_DURACION <= hasta; m += 30) {
       if (ds === hoyS && m <= minAhora) continue;
       const ocupado = turnos.some(t => t.fecha === ds && t.estado === 'activo' &&
-        agMin(t.hora) < m + AG_DURACION && agMin(t.hora) + AG_DURACION > m);
+        agMin(t.hora) < m + AG_DURACION && agMin(t.hora) + duracionTurno(t) > m);
       if (!ocupado) res.push({ fecha: ds, hora: agHora(m) });
       if (res.length >= maximo) break;
     }
