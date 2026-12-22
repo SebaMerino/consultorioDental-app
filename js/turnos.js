@@ -56,6 +56,8 @@ function actualizarSelectPac() {
     document.getElementById('f-tel').value = '';
     document.getElementById('f-motivo').value = '';
     document.getElementById('f-recurrente').value = '';
+    document.getElementById('f-duracion').value = '30';
+    document.getElementById('fg-duracion').hidden = !duracionDisponible;
     document.getElementById('tn-nombre').value = '';
     document.getElementById('tn-dni').value = '';
     document.getElementById('tn-tel').value = '';
@@ -86,18 +88,30 @@ function actualizarSelectPac() {
     document.getElementById('f-hora').value = t.hora;
     document.getElementById('f-motivo').value = t.motivo || '';
     document.getElementById('f-recurrente').value = t.recurrente || '';
+    asignarDuracionForm(duracionTurno(t));
+    document.getElementById('fg-duracion').hidden = !duracionDisponible;
     document.getElementById('turno-pac-nuevo').style.display = 'none';
     document.getElementById('turno-pac-existente').style.display = 'block';
     document.getElementById('btn-guardar-turno').textContent = 'Guardar cambios';
     abrirModal('turno');
   }
   
+  // Si el turno tiene una duración que no está en la lista, la agrega.
+  function asignarDuracionForm(min) {
+    const sel = document.getElementById('f-duracion');
+    if (![...sel.options].some(o => o.value === String(min))) {
+      sel.add(new Option(min + ' min', String(min)));
+    }
+    sel.value = String(min);
+  }
+
   async function guardarTurno() {
     const pv = document.getElementById('f-pac').value;
     const fecha = document.getElementById('f-fecha').value;
     const hora = document.getElementById('f-hora').value;
     const motivo = normalizarTexto(document.getElementById('f-motivo').value);
     const recurrente = document.getElementById('f-recurrente').value;
+    const duracion = parseInt(document.getElementById('f-duracion').value, 10) || 30;
     const modoEdicion = !!turnoEditId;
     
     if (!pv) {
@@ -128,6 +142,11 @@ function actualizarSelectPac() {
     if (turnoEnHorario) {
       const pacienteEnHorario = pacientes.find(p => p.id === turnoEnHorario.pacId);
       mostrarError('Ese horario ya está ocupado' + (pacienteEnHorario ? ' por ' + pacienteEnHorario.nombre : '') + '. Elegí otro horario.');
+      return;
+    }
+
+    const superpuesto = buscarTurnoSuperpuesto(turnos, fecha, hora, duracion, turnoEditId);
+    if (superpuesto && !confirm('Este turno se superpone con el de ' + textoSuperposicion(superpuesto) + '. ¿Agendarlo igual?')) {
       return;
     }
 
@@ -224,6 +243,7 @@ function actualizarSelectPac() {
         turnoActual.hora = hora;
         turnoActual.motivo = motivo;
         turnoActual.recurrente = recurrente || null;
+        turnoActual.duracion = duracion;
         if (!await save()) return;
         mostrarMensaje(`Turno actualizado para ${nombrePaciente}.`, 'success');
       } else {
@@ -235,7 +255,8 @@ function actualizarSelectPac() {
           motivo,
           confirmado: false,
           estado: 'activo',
-          recurrente: recurrente || null
+          recurrente: recurrente || null,
+          duracion
         });
 
         if (recurrente) {
@@ -256,6 +277,7 @@ function actualizarSelectPac() {
             confirmado: false,
             estado: 'activo',
             recurrente,
+            duracion,
             esSugerido: true
           });
         }
