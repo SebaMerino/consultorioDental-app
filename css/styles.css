@@ -4431,3 +4431,145 @@ body.dark-theme .modal-bg {
     opacity: 0;
   }
 }
+
+/* ================= HISTORIA CLÍNICA INALTERABLE ================= */
+.b-blue { background: var(--info-bg); color: var(--info-fg); }
+
+.fg-help {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-tertiary);
+  font-size: var(--fs-2xs);
+}
+
+.hc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hc-export {
+  min-height: 36px;
+  font-size: var(--fs-xs);
+}
+
+.hc-note {
+  margin: 6px 0 12px;
+  color: var(--text-tertiary);
+  font-size: var(--fs-2xs);
+  line-height: 1.5;
+}
+
+.hc-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hc-item {
+  position: relative;
+  padding: 10px 12px 10px 15px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.hc-item::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--ok-solid);
+}
+
+.hc-item.hc-odontograma::before { background: var(--info-solid); }
+.hc-item.hc-anulacion::before { background: var(--danger-solid); }
+
+.hc-item-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.hc-id {
+  color: var(--text-tertiary);
+  font-size: var(--fs-2xs);
+}
+
+.hc-anular {
+  margin-left: auto;
+  padding: 3px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--danger-fg);
+  font: inherit;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hc-anular:hover { background: var(--danger-bg); border-color: transparent; }
+.hc-anular:focus-visible { outline: none; box-shadow: var(--ring); }
+
+.hc-text {
+  margin-top: 6px;
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.hc-nota {
+  margin-top: 2px;
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.hc-meta {
+  margin-top: 6px;
+  color: var(--text-tertiary);
+  font-size: var(--fs-2xs);
+  line-height: 1.5;
+}
+
+.hc-anulado-motivo {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+}
+
+.hc-item.is-anulado .hc-text,
+.hc-item.is-anulado .hc-nota,
+.trat-item.is-anulado .trat-nombre,
+.trat-item.is-anulado .trat-nota {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--danger-solid) 70%, transparent);
+  opacity: 0.75;
+}
+
+.trat-item.is-anulado .trat-nombre .badge { text-decoration: none; display: inline-flex; }
+
+.trat-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--text-tertiary);
+  font-size: var(--fs-2xs);
+}
+
+.trat-meta .ico { width: 12px; height: 12px; color: var(--accent); }
+.trat-meta.is-legacy { font-style: italic; }

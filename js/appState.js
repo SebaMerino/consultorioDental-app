@@ -36,6 +36,7 @@ const AppState = (() => {
 
       const pacienteGuardado = mapPacienteDesdeDB(data);
       pacientes.push(pacienteGuardado);
+      if (typeof marcarGuardado === 'function') marcarGuardado('pacientes', pacienteGuardado);
       return pacienteGuardado;
     },
 
@@ -57,6 +58,7 @@ const AppState = (() => {
 
       const turnoGuardado = mapTurnoDesdeDB(data);
       turnos.push(turnoGuardado);
+      if (typeof marcarGuardado === 'function') marcarGuardado('turnos', turnoGuardado);
       return turnoGuardado;
     },
 

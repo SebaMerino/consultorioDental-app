@@ -57,7 +57,9 @@ function mapPacienteHaciaDB(p, incluirId = true) {
     obra_social: p.obraSocial || null,
     obs: p.obs || null,
     ausencias: p.ausencias || 0,
-    tratamientos: p.tratamientos || [],
+    // Los tratamientos que vienen de la historia clínica inalterable
+    // (hcId) viven en su propia tabla: acá sólo se guardan los viejos.
+    tratamientos: (p.tratamientos || []).filter(t => !t.hcId),
     pagos: p.pagos || [],
     odontograma: p.odontograma || {}
   };
@@ -112,12 +114,13 @@ function mapConfigDesdeDB(row) {
     dias: row.dias || [1, 2, 3, 4, 5],
     desde: normalizarHora(row.desde),
     hasta: normalizarHora(row.hasta),
-    bloqueados: row.bloqueados || []
+    bloqueados: row.bloqueados || [],
+    matricula: row.matricula || ''
   };
 }
 
 function mapConfigHaciaDB(c) {
-  return {
+  const fila = {
     user_id: userIdActual(),
     dra: c.dra,
     dias: c.dias,
@@ -125,6 +128,9 @@ function mapConfigHaciaDB(c) {
     hasta: c.hasta,
     bloqueados: c.bloqueados
   };
+  // La columna matricula existe sólo con migracion_historia_clinica.sql
+  if (hcDisponible) fila.matricula = c.matricula || null;
+  return fila;
 }
 
 // ==========================================
@@ -146,6 +152,30 @@ let pacientes = [];
 let turnos = [];
 let detPacId = null;
 
+// Historia clínica inalterable (tabla historia_clinica). hcDisponible
+// queda en false si todavía no se aplicó la migración: en ese caso la
+// app sigue guardando los tratamientos como antes.
+let historiaClinica = [];
+let hcDisponible = false;
+
+// Última versión guardada de cada fila, para mandar a Supabase sólo
+// lo que cambió (ver guardarEstadoActual).
+const ultimoGuardado = { pacientes: new Map(), turnos: new Map(), config: null };
+
+function marcarGuardado(tipo, objeto) {
+  if (tipo === 'pacientes') ultimoGuardado.pacientes.set(objeto.id, JSON.stringify(mapPacienteHaciaDB(objeto, true)));
+  else if (tipo === 'turnos') ultimoGuardado.turnos.set(objeto.id, JSON.stringify(mapTurnoHaciaDB(objeto, true)));
+  else if (tipo === 'config') ultimoGuardado.config = JSON.stringify(mapConfigHaciaDB(objeto));
+}
+
+function marcarTodoGuardado() {
+  ultimoGuardado.pacientes.clear();
+  ultimoGuardado.turnos.clear();
+  pacientes.forEach(p => marcarGuardado('pacientes', p));
+  turnos.forEach(t => marcarGuardado('turnos', t));
+  marcarGuardado('config', config);
+}
+
 function limpiarDatosEnMemoria() {
   config = {
     dra: 'PERALTA PILAR',
@@ -157,6 +187,11 @@ function limpiarDatosEnMemoria() {
   pacientes = [];
   turnos = [];
   detPacId = null;
+  historiaClinica = [];
+  hcDisponible = false;
+  ultimoGuardado.pacientes.clear();
+  ultimoGuardado.turnos.clear();
+  ultimoGuardado.config = null;
 
   [
     'lista-hoy', 'lista-prox', 'lista-pacientes', 'cal-detalle',
@@ -201,10 +236,11 @@ function limpiarDatosEnMemoria() {
 // user_id acá.
 
 async function cargarDatosDesdeSupabase() {
-  const [pacRes, turRes, cfgRes] = await Promise.all([
+  const [pacRes, turRes, cfgRes, hcRes] = await Promise.all([
     supabaseClient.from('pacientes').select('*').order('id', { ascending: true }),
     supabaseClient.from('turnos').select('*').order('id', { ascending: true }),
-    supabaseClient.from('config').select('*').maybeSingle()
+    supabaseClient.from('config').select('*').maybeSingle(),
+    supabaseClient.from('historia_clinica').select('*').order('id', { ascending: true })
   ]);
 
   if (pacRes.error) console.error('Error cargando pacientes:', pacRes.error.message);
@@ -214,6 +250,19 @@ async function cargarDatosDesdeSupabase() {
   pacientes = (pacRes.data || []).map(mapPacienteDesdeDB);
   turnos = (turRes.data || []).map(mapTurnoDesdeDB);
   if (cfgRes.data) config = mapConfigDesdeDB(cfgRes.data);
+
+  if (hcRes.error) {
+    // Lo más común: la migración todavía no se aplicó. No es un error
+    // para el usuario; la app funciona como antes.
+    console.warn('Historia clínica inalterable no disponible:', hcRes.error.message);
+    hcDisponible = false;
+    historiaClinica = [];
+  } else {
+    hcDisponible = true;
+    historiaClinica = hcRes.data || [];
+  }
+  pacientes.forEach(p => aplicarHistoriaClinica(p));
+  marcarTodoGuardado();
 
   const huboError = pacRes.error || turRes.error || cfgRes.error;
   if (huboError && typeof mostrarError === 'function') {
@@ -225,7 +274,7 @@ async function cargarDatosDesdeSupabase() {
 // ==========================================
 // GUARDADO
 // ==========================================
-// save() sincroniza TODO lo que hay en memoria (pacientes, turnos,
+// save() sincroniza lo que hay en memoria (pacientes, turnos,
 // config) contra Supabase mediante updates. Es la estrategia de
 // transición: permite que el resto de la app (agenda.js,
 // detallePaciente.js, odontograma.js, alertas.js, config.js), que hoy
@@ -239,11 +288,8 @@ async function cargarDatosDesdeSupabase() {
 // appState.js) — así se evita el riesgo de ids duplicados si el
 // usuario tiene la app abierta en más de un dispositivo.
 //
-// Limitación conocida (a mejorar más adelante): actualiza todas las
-// filas en cada guardado, no solo la que cambió. Para la escala de un
-// consultorio (decenas/cientos de pacientes) no es un problema de
-// rendimiento hoy, pero conviene optimizarlo cuando se toquen
-// agenda.js/detallePaciente.js/odontograma.js.
+// Sólo actualiza las filas que cambiaron desde la última carga o el
+// último guardado (ver ultimoGuardado / marcarGuardado).
 let saveQueue = Promise.resolve();
 
 function save() {
@@ -259,23 +305,40 @@ async function guardarEstadoActual() {
     return false;
   }
 
+  // Sólo se envían las filas que cambiaron desde el último guardado:
+  // así dos dispositivos no se pisan los datos de pacientes distintos.
   const tareas = [];
+  const alConfirmar = [];
 
   pacientes.forEach((p) => {
-    const { id, ...fila } = mapPacienteHaciaDB(p, true);
+    const completa = mapPacienteHaciaDB(p, true);
+    const firma = JSON.stringify(completa);
+    if (ultimoGuardado.pacientes.get(p.id) === firma) return;
+    const { id, ...fila } = completa;
     tareas.push(supabaseClient.from('pacientes').update(fila).eq('id', id));
+    alConfirmar.push(() => ultimoGuardado.pacientes.set(id, firma));
   });
 
   turnos.forEach((t) => {
-    const { id, ...fila } = mapTurnoHaciaDB(t, true);
+    const completa = mapTurnoHaciaDB(t, true);
+    const firma = JSON.stringify(completa);
+    if (ultimoGuardado.turnos.get(t.id) === firma) return;
+    const { id, ...fila } = completa;
     tareas.push(supabaseClient.from('turnos').update(fila).eq('id', id));
+    alConfirmar.push(() => ultimoGuardado.turnos.set(id, firma));
   });
 
-  tareas.push(
-    supabaseClient.from('config').update(mapConfigHaciaDB(config)).eq('user_id', userId)
-  );
+  const filaConfig = mapConfigHaciaDB(config);
+  const firmaConfig = JSON.stringify(filaConfig);
+  if (ultimoGuardado.config !== firmaConfig) {
+    tareas.push(supabaseClient.from('config').update(filaConfig).eq('user_id', userId));
+    alConfirmar.push(() => { ultimoGuardado.config = firmaConfig; });
+  }
+
+  if (!tareas.length) return true;
 
   const resultados = await Promise.all(tareas);
+  resultados.forEach((r, i) => { if (!r.error) alConfirmar[i](); });
   const conError = resultados.find((r) => r.error);
 
   if (conError) {

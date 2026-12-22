@@ -328,7 +328,7 @@ function renderHallazgos(p) {
     if (resumen === 'Sano') return '';
     const rojo = pieza.estado === 'extraccion' || CARAS.some(c => pieza.caras[c] === 'caries');
     const azul = ['ausente', 'endodoncia', 'corona', 'implante'].includes(pieza.estado) || CARAS.some(c => ['obturacion', 'sellante'].includes(pieza.caras[c]));
-    const ultimo = (p.tratamientos || []).find(t => Array.isArray(t.piezas) && t.piezas.includes(num));
+    const ultimo = tratamientosVigentes(p).find(t => Array.isArray(t.piezas) && t.piezas.includes(num));
     return '<li class="hallazgo">' +
       '<span class="hallazgo-num num">' + num + '</span>' +
       '<div class="hallazgo-body"><strong>' + escapeHtml(nombrePieza(num)) + '</strong><span>' + escapeHtml(resumen) + '</span>' +
@@ -374,6 +374,22 @@ async function toggleDiente(num, cara) {
     // Herramientas de pieza completa: el mismo estado otra vez lo quita
     pieza.estado = pieza.estado === estadoOdonto ? 'sano' : estadoOdonto;
     if (pieza.estado === 'ausente' || pieza.estado === 'implante') pieza.caras = {};
+  }
+
+  const antes = leerPieza(p.odontograma[num]);
+  const sinCambios = JSON.stringify(antes) === JSON.stringify(pieza);
+  if (sinCambios) return;
+
+  // Historia clínica inalterable: primero se registra el asiento; si
+  // falla, el odontograma no cambia.
+  if (hcDisponible) {
+    const asiento = await registrarAsiento(p, 'odontograma', {
+      pieza: num,
+      herramienta: estadoOdonto,
+      antes,
+      despues: { estado: pieza.estado, caras: Object.assign({}, pieza.caras) }
+    }, hoyStr);
+    if (!asiento) return;
   }
 
   escribirPieza(p.odontograma, num, pieza);

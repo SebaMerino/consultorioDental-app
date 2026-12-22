@@ -92,7 +92,7 @@ function renderDashboard() {
     
     // Top 5 de tratamientos más recurrentes (frecuencias)
     const freq = {};
-    pacientes.forEach(p => p.tratamientos.forEach(t => {
+    pacientes.forEach(p => tratamientosVigentes(p).forEach(t => {
       const k = t.nombre.toLowerCase();
       freq[k] = (freq[k] || 0) + 1;
     }));

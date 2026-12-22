@@ -30,7 +30,7 @@ function renderPacientes() {
             '</div>' +
             '<div class="patient-side">' +
               (deuda > 0 ? '<span class="badge b-red num">' + fmtMonto(deuda) + '</span>' : deuda < 0 ? '<span class="badge b-ok">A favor</span>' : '<span class="badge b-ok">' + icon('check') + 'Al día</span>') +
-              '<small>' + p.tratamientos.length + ' trat.</small>' +
+              '<small>' + tratamientosVigentes(p).length + ' trat.</small>' +
             '</div>' +
           '</div>' +
           '<div class="patient-foot">' + icon('calendar') + (ul ? turnoLabel + ': <strong>' + fmtFecha(ul.fecha) + '</strong>' : 'Sin turnos registrados') + '</div>' +
