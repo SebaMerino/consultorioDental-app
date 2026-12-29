@@ -71,6 +71,7 @@
         <div id="login-error" class="login-error"></div>
         <button class="btn btn-green btn-full" type="submit">Ingresar</button>
         <button class="btn btn-full" type="button" onclick="showAuthTab('forgot')">¿Olvidaste tu contraseña?</button>
+        <p id="auth-sin-registro" class="form-hint auth-sin-registro" hidden>¿Todavía no tenés cuenta? Pedí tu acceso a quien administra la app.</p>
       </form>
       <form id="register-form" class="hidden-form" onsubmit="event.preventDefault(); register();">
         <div class="fg">
@@ -83,8 +84,9 @@
         </div>
         <div class="fg">
           <label for="register-pass">Contraseña</label>
-          <div class="password-wrap"><input id="register-pass" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres" required><button class="password-toggle" type="button" onclick="togglePassword('register-pass', this)" aria-label="Mostrar contraseña" title="Mostrar contraseña">◉</button></div>
+          <div class="password-wrap"><input id="register-pass" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres" minlength="8" required><button class="password-toggle" type="button" onclick="togglePassword('register-pass', this)" aria-label="Mostrar contraseña" title="Mostrar contraseña">◉</button></div>
         </div>
+        <div class="form-hint">Al menos 8 caracteres, con mayúscula, minúscula, número y símbolo.</div>
         <div id="register-error" class="login-error"></div>
         <button class="btn btn-green btn-full" type="submit">Crear cuenta</button>
       </form>
@@ -108,12 +110,13 @@
       <form id="reset-form" onsubmit="event.preventDefault(); updatePassword();">
         <div class="fg">
           <label for="reset-pass">Nueva contraseña</label>
-          <div class="password-wrap"><input id="reset-pass" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres" minlength="6" required><button class="password-toggle" type="button" onclick="togglePassword('reset-pass', this)" aria-label="Mostrar contraseña" title="Mostrar contraseña">◉</button></div>
+          <div class="password-wrap"><input id="reset-pass" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres" minlength="8" required><button class="password-toggle" type="button" onclick="togglePassword('reset-pass', this)" aria-label="Mostrar contraseña" title="Mostrar contraseña">◉</button></div>
         </div>
         <div class="fg">
           <label for="reset-pass-confirm">Repetir contraseña</label>
-          <div class="password-wrap"><input id="reset-pass-confirm" type="password" autocomplete="new-password" placeholder="Repetí la contraseña" minlength="6" required><button class="password-toggle" type="button" onclick="togglePassword('reset-pass-confirm', this)" aria-label="Mostrar contraseña" title="Mostrar contraseña">◉</button></div>
+          <div class="password-wrap"><input id="reset-pass-confirm" type="password" autocomplete="new-password" placeholder="Repetí la contraseña" minlength="8" required><button class="password-toggle" type="button" onclick="togglePassword('reset-pass-confirm', this)" aria-label="Mostrar contraseña" title="Mostrar contraseña">◉</button></div>
         </div>
+        <div class="form-hint">Al menos 8 caracteres, con mayúscula, minúscula, número y símbolo.</div>
         <div id="reset-error" class="login-error"></div>
         <button class="btn btn-green btn-full" type="submit">Guardar nueva contraseña</button>
       </form>

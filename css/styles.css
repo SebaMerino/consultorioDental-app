@@ -5500,3 +5500,8 @@ body.compacto .agenda-filters { margin-bottom: 12px; }
 .ag-turno.is-corto { flex-direction: row; align-items: center; gap: 6px; padding-top: 0; padding-bottom: 0; }
 .ag-turno.is-corto .ag-turno-nombre { width: auto; flex: 1; min-width: 0; }
 .ag-turno.is-corto .ag-turno-motivo { display: none; }
+
+/* Registro cerrado: sin la pestaña "Crear cuenta" y con un aviso debajo */
+.auth-toggle[hidden],
+.auth-sin-registro[hidden] { display: none; }
+.auth-sin-registro { justify-content: center; margin: var(--sp-4) 0 0; text-align: center; }
