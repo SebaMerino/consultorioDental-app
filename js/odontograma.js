@@ -95,7 +95,10 @@ function leerPieza(valor) {
   }
   const caras = {};
   CARAS.forEach(c => {
-    if (valor.caras && valor.caras[c]) caras[c] = valor.caras[c];
+    const v = valor.caras && valor.caras[c];
+    // Sólo hallazgos de cara conocidos: un valor desconocido guardado en
+    // la base no se dibuja (ni rompe el dibujo).
+    if (v && ODONTO_HERRAMIENTAS[v] && ODONTO_HERRAMIENTAS[v].tipo === 'cara') caras[c] = v;
   });
   return { estado: ESTADOS_PIEZA.includes(valor.estado) ? valor.estado : 'sano', caras };
 }

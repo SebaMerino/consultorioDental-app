@@ -181,7 +181,7 @@ function renderDetTrats() {
       let piezas = '';
       if (Array.isArray(t.piezas) && t.piezas.length) {
         const caras = Array.isArray(t.caras) && t.caras.length ? ' · ' + t.caras.join('') : '';
-        piezas = '<div class="trat-piezas">' + icon('tooth') + '<span class="num">Pieza' + (t.piezas.length > 1 ? 's ' : ' ') + t.piezas.join(', ') + '</span>' + escapeHtml(caras) + '</div>';
+        piezas = '<div class="trat-piezas">' + icon('tooth') + '<span class="num">Pieza' + (t.piezas.length > 1 ? 's ' : ' ') + escapeHtml(t.piezas.join(', ')) + '</span>' + escapeHtml(caras) + '</div>';
       }
       let meta = '';
       if (t.hcId) {
@@ -299,7 +299,7 @@ function renderDetPagos() {
     p.pagos.map(pg => {
       const signo = pg.tipo === 'deuda' ? '+' : '—';
       const col = pg.tipo === 'deuda' ? 'var(--red)' : 'var(--green-dark)';
-      const met = pg.metodo ? ' · <span style="text-transform:capitalize;color:var(--text3)">' + pg.metodo.replace('_', ' ') + '</span>' : '';
+      const met = pg.metodo ? ' · <span style="text-transform:capitalize;color:var(--text3)">' + escapeHtml(pg.metodo.replace('_', ' ')) + '</span>' : '';
 
       return '<div class="pago-row"><div><div style="font-size:13px;font-weight:500">' + escapeHtml(pg.desc) + '</div><div style="font-size:11px;color:var(--text2)">' + fmtFecha(pg.fecha) + met + '</div></div><div style="font-size:14px;font-weight:600;color:' + col + '">' + signo + fmtMonto(pg.monto) + '</div></div>';
     }).join('') :

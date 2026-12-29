@@ -180,7 +180,7 @@ function htmlHistoriaClinica(pacienteId) {
   return encabezado + '<ol class="hc-list">' + asientos.map(h => {
     const anulado = h.tipo !== 'anulacion' ? anulacionDe(h.id) : null;
     const puedeAnular = h.tipo !== 'anulacion' && !anulado;
-    return '<li class="hc-item hc-' + h.tipo + (anulado ? ' is-anulado' : '') + '">' +
+    return '<li class="hc-item hc-' + String(h.tipo || '').replace(/[^a-z_]/g, '') + (anulado ? ' is-anulado' : '') + '">' +
       '<div class="hc-item-top">' +
       '<span class="badge ' + (h.tipo === 'anulacion' ? 'b-red' : h.tipo === 'odontograma' ? 'b-blue' : h.tipo === 'adjunto' ? 'b-neutral' : 'b-ok') + '">' + escapeHtml(HC_TIPOS[h.tipo] || h.tipo) + '</span>' +
       '<span class="hc-id num">#' + h.id + '</span>' +

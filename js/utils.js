@@ -46,6 +46,13 @@ function normalizarTelefono(valor) {
   return String(valor || '').replace(/\D/g, '').slice(0, 10);
 }
 
+// Teléfono para un link de wa.me: sólo dígitos, sin recortar el largo
+// (puede venir con código de país). Evita que un valor raro guardado en
+// la base rompa el atributo href.
+function telWhatsApp(valor) {
+  return String(valor || '').replace(/\D/g, '');
+}
+
 function normalizarDni(valor) {
   return String(valor || '').replace(/\D/g, '').slice(0, 8);
 }
@@ -305,7 +312,7 @@ function linkWhatsAppTurno(t, tipo = 'recordatorio') {
     ? '¡Hola, ' + (paciente ? paciente.nombre : 'Paciente') + '! Confirmá tu turno con ' + nombreProfesionalActual() + ' para el ' + parseDate(t.fecha).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(', ', ' ') + ' a las ' + t.hora + ' hs. Respondé SI para confirmar. ¡Gracias!'
     : textoRecordatorioTurno(t, paciente);
 
-  return 'https://wa.me/' + (t.tel || '5490000000000') + '?text=' + encodeURIComponent(texto);
+  return 'https://wa.me/' + (telWhatsApp(t.tel) || '5490000000000') + '?text=' + encodeURIComponent(texto);
 }
 
 function linkEmailTurno(t) {
