@@ -340,7 +340,7 @@ function abrirSaludoCumple(pacienteId, canal) {
   const t = textoCumple(p);
   if (canal === 'whatsapp') {
     if (!p.tel) return;
-    window.open('https://wa.me/' + p.tel + '?text=' + encodeURIComponent(t.cuerpo), '_blank', 'noopener');
+    window.open('https://wa.me/' + telWhatsApp(p.tel) + '?text=' + encodeURIComponent(t.cuerpo), '_blank', 'noopener');
   } else {
     if (!p.email) return;
     window.open(linkGmail({ to: p.email, asunto: t.asunto, cuerpo: t.cuerpo }), '_blank', 'noopener');

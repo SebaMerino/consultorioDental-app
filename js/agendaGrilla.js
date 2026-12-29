@@ -555,7 +555,7 @@ function pacientesParaRecall() {
 function linkRecall(p) {
   const texto = '¡Hola, ' + primerNombreAg(p.nombre) + '! Hace un tiempo que no te vemos en el consultorio de ' +
     nombreProfesionalActual() + '. ¿Querés que te agendemos un control? Respondé este mensaje y coordinamos el día.';
-  return 'https://wa.me/' + (p.tel || '') + '?text=' + encodeURIComponent(texto);
+  return 'https://wa.me/' + telWhatsApp(p.tel) + '?text=' + encodeURIComponent(texto);
 }
 
 function primerNombreAg(nombre) {

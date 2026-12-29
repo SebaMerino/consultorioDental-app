@@ -87,6 +87,11 @@ El guardado de pacientes, turnos y configuración envía sólo las filas que cam
 - El panel **Para hacer** muestra los horarios libres de los próximos 7 días, los turnos de mañana sin confirmar y los pacientes sin visitas hace más de 6 meses y sin turno futuro, con un mensaje de WhatsApp para invitarlos a control.
 - **Modo compacto** (Configuración): más turnos por pantalla para la recepción. Se guarda sólo en el dispositivo.
 
+## Seguridad de la página
+
+- `_headers` aplica una política de seguridad de contenido (CSP) obligatoria: sólo se cargan scripts, estilos, fuentes y conexiones de este sitio, de Supabase, de jsDelivr y de Google Fonts. Si se agrega un servicio externo nuevo, hay que sumarlo ahí o el navegador lo bloquea.
+- La librería de Supabase se carga en una versión fija (`@supabase/supabase-js@2.121.0`) con verificación de integridad (`integrity="sha384-…"`). Para actualizarla, cambiar la versión en `index.html` y recalcular el hash del archivo nuevo; si el hash no coincide, el navegador no la carga.
+
 ## Ejecución local
 
 Desde la carpeta del proyecto, ejecutá `python -m http.server 5500` y abrí `http://localhost:5500` en el navegador. Para guardar o cargar datos hace falta configurar una cuenta y conexión con el proyecto Supabase correspondiente.
