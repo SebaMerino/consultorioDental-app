@@ -10,6 +10,35 @@
 // que confirma el email desde el link que le llega por correo.
 
 (function () {
+  // Registro de cuentas nuevas desde la página. Tiene que coincidir con
+  // "Allow new users to sign up" de Supabase (Authentication > Sign In /
+  // Providers). Para abrir el registro: activarlo en Supabase y poner true.
+  const REGISTRO_ABIERTO = false;
+
+  // Misma regla que "Password requirements" en Supabase (Authentication >
+  // Sign In / Providers > Email): Supabase la vuelve a controlar.
+  const LARGO_MINIMO_CONTRASENA = 8;
+
+  function problemaContrasena(password) {
+    const faltan = [];
+    if (password.length < LARGO_MINIMO_CONTRASENA) faltan.push('al menos ' + LARGO_MINIMO_CONTRASENA + ' caracteres');
+    if (!/[A-Z]/.test(password)) faltan.push('una mayúscula');
+    if (!/[a-z]/.test(password)) faltan.push('una minúscula');
+    if (!/[0-9]/.test(password)) faltan.push('un número');
+    if (!/[^A-Za-z0-9]/.test(password)) faltan.push('un símbolo (por ejemplo ! ? # $)');
+    if (!faltan.length) return '';
+    const lista = faltan.length > 1 ? faltan.slice(0, -1).join(', ') + ' y ' + faltan[faltan.length - 1] : faltan[0];
+    return 'La contraseña necesita ' + lista + '.';
+  }
+
+  function aplicarRegistroCerrado() {
+    if (REGISTRO_ABIERTO) return;
+    document.querySelector('.auth-toggle')?.setAttribute('hidden', '');
+    const subtitulo = document.querySelector('#auth-screen .auth-card .auth-subtitle');
+    if (subtitulo) subtitulo.textContent = 'Ingresá con el email y la contraseña de tu cuenta.';
+    document.getElementById('auth-sin-registro')?.removeAttribute('hidden');
+  }
+
   // Sesión actual en memoria (se mantiene sincronizada por onAuthStateChange)
   let currentSession = null;
   // Evita que se dispare initApp() más de una vez por sesión
@@ -146,8 +175,11 @@
     if (m.includes('user already registered') || m.includes('already registered')) {
       return 'Ese email ya tiene una cuenta creada. Iniciá sesión en su lugar.';
     }
-    if (m.includes('password should be at least')) {
-      return 'La contraseña debe tener al menos 6 caracteres.';
+    if (m.includes('password should be at least') || m.includes('password should contain') || m.includes('weak password')) {
+      return 'La contraseña no es lo bastante segura: usá al menos ' + LARGO_MINIMO_CONTRASENA + ' caracteres, con mayúscula, minúscula, número y símbolo.';
+    }
+    if (m.includes('signups not allowed') || m.includes('signup is disabled')) {
+      return 'Por ahora no se pueden crear cuentas nuevas desde la página.';
     }
     if (m.includes('unable to validate email address') || m.includes('invalid email')) {
       return 'Ese email no es válido.';
@@ -273,6 +305,7 @@
   // ------------------------------------------
 
   window.showAuthTab = function (mode) {
+    if (mode === 'register' && !REGISTRO_ABIERTO) mode = 'login';
     const loginForm = document.getElementById('login-form');
     const registerForm = document.getElementById('register-form');
     const forgotForm = document.getElementById('forgot-form');
@@ -328,8 +361,9 @@
     const btn = document.querySelector('#reset-form button[type="submit"]');
 
     clearLoginError();
-    if (password.length < 6) {
-      setResetError('La contraseña debe tener al menos 6 caracteres.');
+    const problemaReset = problemaContrasena(password);
+    if (problemaReset) {
+      setResetError(problemaReset);
       return;
     }
     if (password !== confirmation) {
@@ -402,8 +436,14 @@
       return;
     }
 
-    if (password.length < 6) {
-      setRegisterError('La contraseña debe tener al menos 6 caracteres.');
+    if (!REGISTRO_ABIERTO) {
+      setRegisterError('Por ahora no se pueden crear cuentas nuevas desde la página.');
+      return;
+    }
+
+    const problemaRegistro = problemaContrasena(password);
+    if (problemaRegistro) {
+      setRegisterError(problemaRegistro);
       return;
     }
 
@@ -486,5 +526,8 @@
     return currentSession ? currentSession.user : null;
   };
 
-  document.addEventListener('DOMContentLoaded', initializeAuth);
+  document.addEventListener('DOMContentLoaded', () => {
+    aplicarRegistroCerrado();
+    initializeAuth();
+  });
 })();
