@@ -53,7 +53,7 @@ function renderDatosPaciente(p) {
         '<div class="fg" style="margin:0"><label for="edit-tel">Teléfono</label><input id="edit-tel" class="form-input" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" value="' + escapeHtml(p.tel) + '" /></div>' +
         '<div class="fg" style="margin:0"><label for="edit-email">Email para recordatorios</label><input id="edit-email" class="form-input" type="email" autocomplete="email" value="' + escapeHtml(p.email || '') + '" /></div>' +
         '<div class="fg" style="margin:0"><label for="edit-nac">Fecha de nacimiento</label><input id="edit-nac" class="form-input" type="date" min="1900-01-01" value="' + escapeHtml(p.nac || '') + '" /></div>' +
-        '<div class="fg" style="margin:0"><label for="edit-os">Obra social</label><input id="edit-os" class="form-input" value="' + escapeHtml(p.obraSocial || '') + '" /></div>' +
+        '<div class="fg" style="margin:0"><label for="edit-os">Obra social</label><input id="edit-os" class="form-input" list="lista-obras-sociales" autocomplete="off" value="' + escapeHtml(p.obraSocial || '') + '" /></div>' +
         '<div class="fg" style="margin:0"><label for="edit-obs">Observaciones</label><textarea id="edit-obs" class="form-input" style="min-height:70px">' + escapeHtml(p.obs || '') + '</textarea></div>' +
       '</div>' +
       (extrasDisponibles ? '<label class="check-consent"><input id="edit-promos" type="checkbox"' + (p.aceptaPromos ? ' checked' : '') + '><span>Acepta recibir novedades y promociones del consultorio por email</span></label>' : '') +
@@ -89,6 +89,11 @@ async function guardarDatosPaciente() {
   if (!validarEmailOpcional(email)) {
     mostrarError('Ingresá un email válido o dejá el campo vacío.');
     marcarCampoInvalido('edit-email');
+    return;
+  }
+  if (!validarFechaNacimiento(document.getElementById('edit-nac').value)) {
+    mostrarError('La fecha de nacimiento no puede ser futura. Revisala o dejá el campo vacío.');
+    marcarCampoInvalido('edit-nac');
     return;
   }
 

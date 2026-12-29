@@ -186,6 +186,12 @@ function actualizarSelectPac() {
         return;
       }
 
+      if (!validarFechaNacimiento(document.getElementById('tn-nac').value)) {
+        mostrarError('La fecha de nacimiento no puede ser futura. Revisala o dejá el campo vacío.');
+        marcarCampoInvalido('tn-nac');
+        return;
+      }
+
       const pacienteExistente = AppState.getPacienteByTel(telInput);
       if (pacienteExistente) {
         mostrarError(`Ya existe el paciente ${pacienteExistente.nombre}. Se usará ese registro.`);
