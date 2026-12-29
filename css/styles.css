@@ -2898,24 +2898,27 @@ body.dark-theme .modal-tab.active {
 }
 
 /* ================= ODONTOGRAMA (FDI, 5 caras) ================= */
+/* Convención de colores:
+   --odg-pat = patología / a realizar (azul)
+   --odg-exi = existente / realizado (rojo) */
 body {
-  --odg-red: #C8302B;
-  --odg-red-bg: #F8D9D6;
-  --odg-blue: #1D5FC9;
-  --odg-blue-bg: #D7E4FA;
-  --odg-blue-soft: #8FB1EA;
-  --odg-ink: #A7AFB5;
-  --odg-tooth: #22262A;
-  --odg-root: #1B1E21;
+  --odg-pat: #1D5FC9;
+  --odg-pat-bg: #D7E4FA;
+  --odg-exi: #C8302B;
+  --odg-exi-bg: #F8D9D6;
+  --odg-exi-soft: #E9A29E;
+  --odg-ink: #5E6A66;
+  --odg-tooth: #FFFFFF;
+  --odg-root: #F3EFE6;
   --pz: 40px;
 }
 
 body.dark-theme {
-  --odg-red: #F06A62;
-  --odg-red-bg: #4A2422;
-  --odg-blue: #6E9CF0;
-  --odg-blue-bg: #1E3152;
-  --odg-blue-soft: #3F5F96;
+  --odg-pat: #6E9CF0;
+  --odg-pat-bg: #1E3152;
+  --odg-exi: #F06A62;
+  --odg-exi-bg: #4A2422;
+  --odg-exi-soft: #96403C;
   --odg-ink: #A7AFB5;
   --odg-tooth: #22262A;
   --odg-root: #1B1E21;
@@ -2981,8 +2984,8 @@ body.dark-theme {
   stroke-width: 2.4;
 }
 
-.od-ico-rojo { color: var(--odg-red); }
-.od-ico-azul { color: var(--odg-blue); }
+.od-ico-rojo { color: var(--odg-pat); }
+.od-ico-azul { color: var(--odg-exi); }
 
 .opt-swatch {
   width: 14px;
@@ -2992,9 +2995,9 @@ body.dark-theme {
   border-radius: 3px;
 }
 
-.sw-rojo { background: var(--odg-red); border-color: var(--odg-red); }
-.sw-azul { background: var(--odg-blue); border-color: var(--odg-blue); }
-.sw-azul-soft { background: repeating-linear-gradient(135deg, var(--odg-blue) 0 2px, var(--odg-blue-bg) 2px 4px); border-color: var(--odg-blue); }
+.sw-rojo { background: var(--odg-pat); border-color: var(--odg-pat); }
+.sw-azul { background: var(--odg-exi); border-color: var(--odg-exi); }
+.sw-azul-soft { background: repeating-linear-gradient(135deg, var(--odg-exi) 0 2px, var(--odg-exi-bg) 2px 4px); border-color: var(--odg-exi); }
 
 .odonto-opt.active-opt {
   border-color: var(--accent);
@@ -3026,10 +3029,10 @@ body.dark-theme {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--odg-red);
+  background: var(--odg-pat);
 }
 
-.dot-azul { background: var(--odg-blue); }
+.dot-azul { background: var(--odg-exi); }
 
 .odg-switch {
   display: inline-flex;
@@ -3195,7 +3198,7 @@ body.dark-theme {
 
 .sil-corona { fill: var(--odg-tooth); }
 .sil-raiz.is-hidden { opacity: 0.18; }
-.sil-corona.is-corona { fill: var(--odg-blue-bg); stroke: var(--odg-blue); stroke-width: 2; }
+.sil-corona.is-corona { fill: var(--odg-exi-bg); stroke: var(--odg-exi); stroke-width: 2; }
 
 .sil-cej {
   fill: none;
@@ -3217,9 +3220,9 @@ body.dark-theme {
   fill: color-mix(in srgb, var(--accent) 22%, var(--odg-tooth));
 }
 
-.cara.f-caries { fill: var(--odg-red); }
-.cara.f-obturacion { fill: var(--odg-blue); }
-.cara.f-sellante { fill: var(--odg-blue-soft); }
+.cara.f-caries { fill: var(--odg-pat); }
+.cara.f-obturacion { fill: var(--odg-exi); }
+.cara.f-sellante { fill: var(--odg-exi-soft); }
 
 .odonto-wrap[data-tool="pieza"] .pieza:hover .pieza-caras,
 .odonto-wrap[data-tool="pieza"] .pieza:hover .pieza-sil {
@@ -3234,11 +3237,11 @@ body.dark-theme {
   pointer-events: none;
 }
 
-.ov-rojo { stroke: var(--odg-red); }
-.ov-azul { stroke: var(--odg-blue); }
+.ov-rojo { stroke: var(--odg-pat); }
+.ov-azul { stroke: var(--odg-exi); }
 .ov-endo { stroke-width: 2.6; }
 .ov-corona { stroke-width: 2.4; }
-.ov-azul-fill { fill: var(--odg-blue-bg); stroke: var(--odg-blue); stroke-width: 1.5; }
+.ov-azul-fill { fill: var(--odg-exi-bg); stroke: var(--odg-exi); stroke-width: 1.5; }
 
 .pieza.est-ausente .sil-raiz,
 .pieza.est-ausente .sil-corona,
