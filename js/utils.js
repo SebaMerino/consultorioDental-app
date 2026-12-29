@@ -57,9 +57,102 @@ function normalizarDni(valor) {
   return String(valor || '').replace(/\D/g, '').slice(0, 8);
 }
 
-function normalizarObraSocial(valor) {
-  return normalizarTexto(valor).toUpperCase();
+// Obras sociales y prepagas más comunes. Se ofrecen como sugerencias al
+// escribir (lista "lista-obras-sociales") y sirven para corregir errores
+// de tipeo: "SWISSMEDICALL" o "swiss medical" se guardan "SWISS MEDICAL".
+// Igual se puede escribir cualquier otra obra social que no esté acá.
+const OBRAS_SOCIALES = [
+  'PARTICULAR', 'OSDE', 'SWISS MEDICAL', 'GALENO', 'MEDIFÉ', 'OMINT',
+  'SANCOR SALUD', 'MEDICUS', 'ACCORD SALUD', 'PREVENCIÓN SALUD',
+  'HOSPITAL ITALIANO', 'HOSPITAL ALEMÁN', 'AVALIAN', 'JERÁRQUICOS SALUD',
+  'PAMI', 'IOMA', 'OSEP', 'IOSFA', 'OSECAC', 'OSPRERA', 'UNIÓN PERSONAL',
+  'OSPEDYC', 'OSPE', 'OSPJN', 'OSFATUN', 'DOSUBA', 'OBSBA', 'OSPACA',
+  'OSPIM', 'OSUTHGRA', 'OSPECON', 'INCLUIR SALUD'
+];
+
+// Sólo letras y números, sin tildes: "Swiss-Medical" -> "SWISSMEDICAL".
+function compactarObraSocial(valor) {
+  return String(valor || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
+
+// Cantidad de letras distintas entre dos palabras (distancia de edición).
+function distanciaTexto(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 99;
+  let anterior = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const actual = [i];
+    for (let j = 1; j <= b.length; j++) {
+      actual[j] = Math.min(anterior[j] + 1, actual[j - 1] + 1,
+        anterior[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    anterior = actual;
+  }
+  return anterior[b.length];
+}
+
+function normalizarObraSocial(valor) {
+  const texto = normalizarTexto(valor).toUpperCase();
+  const compacto = compactarObraSocial(texto);
+  if (!compacto) return texto;
+  const exacta = OBRAS_SOCIALES.find(os => compactarObraSocial(os) === compacto);
+  if (exacta) return exacta;
+  // Error de tipeo chico, sólo en nombres largos (para no confundir
+  // siglas cortas parecidas, como OSPE y OSDE).
+  const tolerancia = compacto.length >= 10 ? 2 : (compacto.length >= 6 ? 1 : 0);
+  if (!tolerancia) return texto;
+  const parecida = OBRAS_SOCIALES.find(os => {
+    const c = compactarObraSocial(os);
+    return c.length >= 6 && distanciaTexto(compacto, c) <= tolerancia;
+  });
+  return parecida || texto;
+}
+
+// Llena la lista de sugerencias con las obras sociales comunes y las que
+// ya se usaron en este consultorio (escritas de forma distinta a las de
+// la lista, por ejemplo una obra social provincial).
+function actualizarListaObrasSociales() {
+  const lista = document.getElementById('lista-obras-sociales');
+  if (!lista) return;
+  const vistas = new Set(OBRAS_SOCIALES.map(compactarObraSocial));
+  const propias = [];
+  (typeof pacientes !== 'undefined' ? pacientes : []).forEach(p => {
+    const nombre = normalizarTexto(p.obraSocial).toUpperCase();
+    const clave = compactarObraSocial(nombre);
+    if (clave && !vistas.has(clave)) { vistas.add(clave); propias.push(nombre); }
+  });
+  const opciones = OBRAS_SOCIALES.concat(propias.sort((a, b) => a.localeCompare(b, 'es')));
+  lista.replaceChildren(...opciones.map(nombre => {
+    const opcion = document.createElement('option');
+    opcion.value = nombre;
+    return opcion;
+  }));
+}
+
+document.addEventListener('focusin', e => {
+  if (e.target && e.target.getAttribute && e.target.getAttribute('list') === 'lista-obras-sociales') {
+    actualizarListaObrasSociales();
+  }
+});
+
+// Fecha de nacimiento: opcional, pero si se carga no puede ser futura
+// ni anterior a 1900.
+function validarFechaNacimiento(valor) {
+  if (!valor) return true;
+  return /^\d{4}-\d{2}-\d{2}$/.test(valor) && valor >= '1900-01-01' && valor <= fechaStr(new Date());
+}
+
+// Pone el máximo de hoy en los calendarios de fecha de nacimiento, para
+// que no se puedan elegir días futuros.
+function limitarFechasNacimiento() {
+  const hoyTexto = fechaStr(new Date());
+  document.querySelectorAll('#np-nac, #tn-nac, #edit-nac').forEach(input => { input.max = hoyTexto; });
+}
+
+document.addEventListener('focusin', e => {
+  if (e.target && ['np-nac', 'tn-nac', 'edit-nac'].includes(e.target.id)) limitarFechasNacimiento();
+});
+document.addEventListener('DOMContentLoaded', limitarFechasNacimiento);
 
 function nombreProfesionalActual() {
   const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;

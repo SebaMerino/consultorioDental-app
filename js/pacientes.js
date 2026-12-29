@@ -94,6 +94,12 @@ function renderPacientes() {
       return;
     }
 
+    if (!validarFechaNacimiento(document.getElementById('np-nac').value)) {
+      mostrarError('La fecha de nacimiento no puede ser futura. Revisala o dejá el campo vacío.');
+      marcarCampoInvalido('np-nac');
+      return;
+    }
+
     const pacienteDuplicado = pacientes.find(p => normalizarTelefono(p.tel) === tel);
     if (pacienteDuplicado) {
       mostrarError(`Ya existe ${pacienteDuplicado.nombre} con ese teléfono. Revisá el registro antes de crear otro.`);

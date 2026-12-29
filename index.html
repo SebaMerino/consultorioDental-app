@@ -71,7 +71,10 @@
         <div id="login-error" class="login-error"></div>
         <button class="btn btn-green btn-full" type="submit">Ingresar</button>
         <button class="btn btn-full" type="button" onclick="showAuthTab('forgot')">¿Olvidaste tu contraseña?</button>
-        <p id="auth-sin-registro" class="form-hint auth-sin-registro" hidden>¿Todavía no tenés cuenta? Pedí tu acceso a quien administra la app.</p>
+        <div id="auth-sin-registro" class="form-hint auth-sin-registro" hidden>
+          <p class="auth-ventas-texto">¿Querés usar la app en tu consultorio? Escribinos y te damos tu acceso.</p>
+          <div id="auth-ventas-botones" class="auth-ventas-botones"></div>
+        </div>
       </form>
       <form id="register-form" class="hidden-form" onsubmit="event.preventDefault(); register();">
         <div class="fg">
@@ -315,7 +318,7 @@
     <div class="fg"><label for="tn-tel">Teléfono WhatsApp *</label><input id="tn-tel" class="num" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="2615551234"></div>
     <div class="fg"><label for="tn-email">Email para recordatorios</label><input id="tn-email" type="email" autocomplete="email" placeholder="paciente@ejemplo.com"></div>
     <div class="fg"><label for="tn-nac">Fecha de nacimiento</label><input id="tn-nac" type="date" min="1900-01-01"></div>
-    <div class="fg"><label for="tn-os">Obra Social</label><input id="tn-os" type="text" placeholder="Ej: OSDE, PAMI, Particular..."></div>
+    <div class="fg"><label for="tn-os">Obra Social</label><input id="tn-os" type="text" list="lista-obras-sociales" autocomplete="off" placeholder="Elegí de la lista o escribila"></div>
     <div class="fg"><label for="tn-obs">Observaciones (alergias, medicación...)</label><textarea id="tn-obs" placeholder="Ej: Alergia a penicilina..."></textarea></div>
   </div>
   <div class="fg-row">
@@ -350,7 +353,7 @@
   <label class="check-consent" id="np-promos-wrap"><input id="np-promos" type="checkbox"><span>Acepta recibir novedades y promociones del consultorio por email. Puede darse de baja cuando quiera.</span></label>
   <div class="fg-row">
     <div class="fg"><label for="np-nac">Fecha de nacimiento</label><input id="np-nac" type="date" min="1900-01-01"></div>
-    <div class="fg"><label for="np-os">Obra Social</label><input id="np-os" type="text" placeholder="Ej: OSDE, PAMI, Particular..."></div>
+    <div class="fg"><label for="np-os">Obra Social</label><input id="np-os" type="text" list="lista-obras-sociales" autocomplete="off" placeholder="Elegí de la lista o escribila"></div>
   </div>
   <div class="fg"><label for="np-obs">Observaciones (alergias, medicación...)</label><textarea id="np-obs" placeholder="Ej: Alergia a penicilina..."></textarea></div>
   <div class="form-hint">El DNI es opcional. Si lo cargás, debe tener entre 7 y 8 dígitos.</div>
@@ -587,12 +590,18 @@
     <div class="fg"><input id="cfg-bloqueo-motivo" type="text" placeholder="Motivo (ej: Feriado)" aria-label="Motivo del bloqueo"></div>
   </div>
   <button class="btn btn-secondary" style="width:100%;min-height:42px;margin-bottom:8px" onclick="agregarBloqueo()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Bloquear día</button>
+  <div class="sec">Copia de seguridad</div>
+  <p class="fg-help" style="margin:0 0 10px">Descargá un archivo con todos los datos de tu cuenta: pacientes, turnos, historia clínica, pagos y configuración. Guardalo en un lugar seguro (tiene datos de salud). Las radiografías y documentos adjuntos no van dentro del archivo: siguen guardados en la nube y se descargan desde la ficha de cada paciente.</p>
+  <button class="btn btn-secondary" id="btn-copia-seguridad" type="button" style="width:100%;min-height:42px;margin-bottom:8px" onclick="descargarCopiaSeguridad()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Descargar copia de seguridad</button>
   <div class="sec">Pantalla de este dispositivo</div>
   <label class="check-consent"><input id="cfg-compacto" type="checkbox" onchange="toggleModoCompacto(this.checked)"><span><strong>Modo compacto</strong> para la recepción: muestra más turnos y pacientes por pantalla. Se aplica al instante y sólo en este dispositivo.</span></label>
   <button class="btn btn-green btn-full" id="btn-guardar-config" onclick="guardarConfig()">Guardar configuración</button>
   <button class="btn btn-full" onclick="cerrarModal('m-horarios')">Cancelar</button>
   </div>
 </div></div>
+
+<!-- Sugerencias de obras sociales (la llena js/utils.js) -->
+<datalist id="lista-obras-sociales"></datalist>
 
 <!-- Conexión a Supabase: debe ir antes que cualquier script que use la base -->
 <!-- DETALLE DE UN TURNO DESDE LA GRILLA -->
@@ -631,6 +640,7 @@
 <script src="js/dashboard.js"></script>
 <script src="js/alertas.js"></script>
 <script src="js/exportaciones.js"></script>
+<script src="js/copiaSeguridad.js"></script>
 <script src="js/historiaClinica.js"></script>
 <script src="js/archivos.js"></script>
 <script src="js/emails.js"></script>

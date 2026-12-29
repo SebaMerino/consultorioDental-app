@@ -5505,3 +5505,11 @@ body.compacto .agenda-filters { margin-bottom: 12px; }
 .auth-toggle[hidden],
 .auth-sin-registro[hidden] { display: none; }
 .auth-sin-registro { justify-content: center; margin: var(--sp-4) 0 0; text-align: center; }
+
+/* Contacto de ventas en la pantalla de inicio (registro cerrado) */
+.auth-sin-registro { flex-direction: column; align-items: center; gap: var(--sp-2); }
+.auth-sin-registro::before { display: none; }
+.auth-ventas-texto { margin: 0; color: var(--text-secondary); font-size: var(--fs-sm); }
+.auth-ventas-botones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); width: 100%; }
+.auth-ventas-botones[hidden] { display: none; }
+.auth-ventas-btn { flex: 1 1 160px; min-height: 42px; text-decoration: none; }

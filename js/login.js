@@ -31,11 +31,49 @@
     return 'La contraseña necesita ' + lista + '.';
   }
 
+  // ===== CONTACTO DE VENTAS (pantalla de inicio) =====
+  // Completar con tus datos. Si un dato queda vacío, su botón no se muestra.
+  //   whatsapp: número con código de país y de área, sólo números.
+  //             Ej. para 11 2345-6789 de Argentina: '5491123456789'
+  //   email:    dirección de ventas. Ej: 'ventas@tudominio.com'
+  const CONTACTO_VENTAS = {
+    whatsapp: '',
+    email: ''
+  };
+  const MENSAJE_VENTAS = 'Hola, quiero información sobre la app para consultorios odontológicos.';
+
+  function botonContacto(href, texto, externo) {
+    const enlace = document.createElement('a');
+    enlace.className = 'btn btn-secondary auth-ventas-btn';
+    enlace.href = href;
+    enlace.textContent = texto;
+    if (externo) {
+      enlace.target = '_blank';
+      enlace.rel = 'noopener noreferrer';
+    }
+    return enlace;
+  }
+
+  function mostrarContactoVentas() {
+    const caja = document.getElementById('auth-ventas-botones');
+    if (!caja) return;
+    const botones = [];
+    const whatsapp = String(CONTACTO_VENTAS.whatsapp || '').replace(/\D/g, '');
+    if (whatsapp) botones.push(botonContacto('https://wa.me/' + whatsapp + '?text=' + encodeURIComponent(MENSAJE_VENTAS), 'Escribir por WhatsApp', true));
+    const email = String(CONTACTO_VENTAS.email || '').trim();
+    if (/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(email)) {
+      botones.push(botonContacto('mailto:' + email + '?subject=' + encodeURIComponent('Quiero usar la app en mi consultorio') + '&body=' + encodeURIComponent(MENSAJE_VENTAS), 'Enviar un email', false));
+    }
+    caja.replaceChildren(...botones);
+    caja.hidden = !botones.length;
+  }
+
   function aplicarRegistroCerrado() {
     if (REGISTRO_ABIERTO) return;
     document.querySelector('.auth-toggle')?.setAttribute('hidden', '');
     const subtitulo = document.querySelector('#auth-screen .auth-card .auth-subtitle');
     if (subtitulo) subtitulo.textContent = 'Ingresá con el email y la contraseña de tu cuenta.';
+    mostrarContactoVentas();
     document.getElementById('auth-sin-registro')?.removeAttribute('hidden');
   }
 
