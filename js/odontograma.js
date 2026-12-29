@@ -1,9 +1,12 @@
 // ==========================================
 // ODONTOGRAMA CLÍNICO (notación FDI)
 // ------------------------------------------
-// Convención de colores (odontograma legal argentino):
-//   ROJO  = patología / prestación a realizar
-//   AZUL  = prestación existente / realizada
+// Convención de colores (configurable en las variables --odg-pat y
+// --odg-exi de styles.css):
+//   AZUL  = patología / prestación a realizar
+//   ROJO  = prestación existente / realizada
+// Las clases "rojo"/"azul" (sw-rojo, ov-azul, dot-rojo...) nombran el
+// grupo: "rojo" = a realizar y "azul" = existente, sea cual sea el color.
 //
 // Formato guardado en pacientes.odontograma (jsonb):
 //   { "16": { "estado": "endodoncia", "caras": { "O": "obturacion", "M": "caries" } } }
