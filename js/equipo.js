@@ -8,13 +8,16 @@
 // Perfiles:
 //   admin       Administradora: todo, más invitar/dar de baja personas.
 //   odontologa  Odontóloga: agenda, pacientes e historia clínica.
-//   secretaria  (etapa 2) Agenda y pacientes, sin datos clínicos.
+//   secretaria  Agenda, datos de contacto y cobros, sin datos clínicos
+//               (requiere migracion_secretaria.sql).
 
 let equipoDisponible = false;
 let miMembresia = null;
 let miembrosEquipo = [];
 let consultorioActual = null;
 let invitacionesEquipo = [];
+// true cuando se aplicó migracion_secretaria.sql (perfil secretaria).
+let secretariaDisponible = false;
 
 const ROLES_EQUIPO = {
   admin: 'Administradora',
@@ -28,6 +31,12 @@ function limpiarEquipoEnMemoria() {
   miembrosEquipo = [];
   consultorioActual = null;
   invitacionesEquipo = [];
+  secretariaDisponible = false;
+}
+
+// true si la persona conectada tiene perfil secretaria.
+function esSecretariaEquipo() {
+  return !!(equipoDisponible && miMembresia && miMembresia.activo && miMembresia.rol === 'secretaria');
 }
 
 // true si la persona conectada es administradora (o si todavía no hay
@@ -65,6 +74,9 @@ async function cargarEquipo() {
   const consultorio = await supabaseClient.from('consultorios').select('*').maybeSingle();
   consultorioActual = consultorio.error ? null : consultorio.data;
 
+  const version = await supabaseClient.rpc('version_equipo');
+  secretariaDisponible = !version.error && Number(version.data) >= 2;
+
   if (miMembresia.rol === 'admin') {
     const inv = await supabaseClient.from('invitaciones').select('*').order('created_at', { ascending: true });
     invitacionesEquipo = inv.error ? [] : (inv.data || []).filter(invitacionVigente);
@@ -73,6 +85,10 @@ async function cargarEquipo() {
 
 // Muestra u oculta lo que depende del perfil, y el aviso de baja.
 function aplicarPermisosEquipo() {
+  // Con perfil secretaria se ocultan las partes clínicas y los ingresos
+  // (clase "oculto-secretaria" en index.html y en las fichas). La base
+  // igual se lo bloquea: esto sólo evita mostrar pantallas vacías.
+  document.body.classList.toggle('rol-secretaria', esSecretariaEquipo());
   const copia = document.getElementById('cfg-copia-wrap');
   if (copia) copia.hidden = !esAdminEquipo();
 
@@ -123,6 +139,7 @@ function htmlMiembro(m, soyAdmin) {
       '<select id="eq-rol-' + escapeHtml(m.user_id) + '" class="form-input eq-rol-select" data-user="' + escapeHtml(m.user_id) + '" onchange="cambiarRolEquipo(this.dataset.user, this.value)">' +
         '<option value="odontologa"' + (m.rol === 'odontologa' ? ' selected' : '') + '>Odontóloga</option>' +
         '<option value="admin"' + (m.rol === 'admin' ? ' selected' : '') + '>Administradora</option>' +
+        (secretariaDisponible || m.rol === 'secretaria' ? '<option value="secretaria"' + (m.rol === 'secretaria' ? ' selected' : '') + '>Secretaria</option>' : '') +
       '</select>' +
       '<button type="button" class="btn btn-ghost eq-quitar" data-user="' + escapeHtml(m.user_id) + '" onclick="quitarMiembroEquipo(this.dataset.user)">Dar de baja</button>' +
       '</div>';
@@ -188,7 +205,9 @@ function renderEquipo() {
         '<select id="eq-rol-nuevo" class="form-input">' +
           '<option value="odontologa">Odontóloga</option>' +
           '<option value="admin">Administradora</option>' +
-          '<option value="secretaria" disabled>Secretaria (llega en la próxima actualización)</option>' +
+          (secretariaDisponible
+            ? '<option value="secretaria">Secretaria (agenda, contactos y cobros; sin datos clínicos)</option>'
+            : '<option value="secretaria" disabled>Secretaria (hay que aplicar migracion_secretaria.sql)</option>') +
         '</select>' +
         '<button type="button" class="btn btn-green" id="btn-eq-invitar" onclick="crearInvitacionEquipo()">' + icon('users') + 'Generar código</button>' +
       '</div>';

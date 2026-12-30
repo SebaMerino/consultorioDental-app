@@ -35,6 +35,9 @@ function renderDpInfo(p) {
 
   if (p.obs) {
     html += '<div class="alert-note" role="note">' + icon('alert') + '<span>' + escapeHtml(p.obs) + '</span></div>';
+  } else if (p.tieneObservaciones) {
+    // Perfil secretaria: sabe que hay indicaciones, pero no el detalle.
+    html += '<div class="alert-note" role="note">' + icon('alert') + '<span>Tiene observaciones clínicas (alergias, medicación…). Consultalas con la odontóloga.</span></div>';
   }
 
   document.getElementById('dp-obs-wrap').innerHTML = html;
@@ -54,12 +57,12 @@ function renderDatosPaciente(p) {
         '<div class="fg" style="margin:0"><label for="edit-email">Email para recordatorios</label><input id="edit-email" class="form-input" type="email" autocomplete="email" value="' + escapeHtml(p.email || '') + '" /></div>' +
         '<div class="fg" style="margin:0"><label for="edit-nac">Fecha de nacimiento</label><input id="edit-nac" class="form-input" type="date" min="1900-01-01" value="' + escapeHtml(p.nac || '') + '" /></div>' +
         '<div class="fg" style="margin:0"><label for="edit-os">Obra social</label><input id="edit-os" class="form-input" list="lista-obras-sociales" autocomplete="off" value="' + escapeHtml(p.obraSocial || '') + '" /></div>' +
-        '<div class="fg" style="margin:0"><label for="edit-obs">Observaciones</label><textarea id="edit-obs" class="form-input" style="min-height:70px">' + escapeHtml(p.obs || '') + '</textarea></div>' +
+        '<div class="fg oculto-secretaria" style="margin:0"><label for="edit-obs">Observaciones</label><textarea id="edit-obs" class="form-input" style="min-height:70px">' + escapeHtml(p.obs || '') + '</textarea></div>' +
       '</div>' +
       (extrasDisponibles ? '<label class="check-consent"><input id="edit-promos" type="checkbox"' + (p.aceptaPromos ? ' checked' : '') + '><span>Acepta recibir novedades y promociones del consultorio por email</span></label>' : '') +
       '<div class="detail-actions">' +
         '<button class="btn btn-green" style="flex:1;min-height:42px" onclick="guardarDatosPaciente()">' + icon('check') + 'Guardar cambios</button>' +
-        '<button class="btn btn-del" style="flex:1;min-height:42px" onclick="eliminarPaciente(' + p.id + ')">' + icon('trash') + 'Eliminar</button>' +
+        '<button class="btn btn-del oculto-secretaria" style="flex:1;min-height:42px" onclick="eliminarPaciente(' + p.id + ')">' + icon('trash') + 'Eliminar</button>' +
       '</div>' +
     '</div>';
   document.getElementById('edit-nac').max = fechaStr(new Date());

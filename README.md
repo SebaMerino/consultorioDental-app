@@ -35,6 +35,7 @@ Ejecutá una vez, en el SQL Editor del proyecto Supabase y en este orden:
 4. `supabase/migracion_archivos_y_emails.sql`: crea el bucket privado `adjuntos` para radiografías y fotos, el consentimiento de promociones de cada paciente y las plantillas de email.
 5. `supabase/migracion_duracion_turnos.sql`: agrega la duración de cada turno (los existentes quedan en 30 minutos).
 6. `supabase/migracion_equipo.sql`: equipo de la clínica (varias personas por consultorio, con perfil de administradora u odontóloga). Cada cuenta existente pasa a ser una clínica con una sola administradora. Sin esta migración la app funciona como antes.
+7. `supabase/migracion_secretaria.sql` (después de la 6): habilita el perfil **secretaria**, que ve la agenda, los datos de contacto y los cobros, pero no la historia clínica, el odontograma, los tratamientos, los archivos ni las observaciones (la base se lo bloquea).
 
 Mientras la migración 3 no esté aplicada, la app sigue guardando los tratamientos como antes.
 

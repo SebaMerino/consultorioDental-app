@@ -5533,3 +5533,6 @@ body.compacto .agenda-filters { margin-bottom: 12px; }
 .eq-clinica { margin: 0 0 var(--sp-3); font-weight: 600; }
 .aviso-baja-equipo { display: flex; gap: var(--sp-3); align-items: flex-start; margin: 0 0 var(--sp-4); padding: 14px 16px; border-radius: 12px; background: var(--danger-bg); color: var(--danger-fg); }
 .aviso-baja-equipo .ico { flex: none; margin-top: 2px; }
+
+/* Perfil secretaria: sin partes clínicas ni ingresos (la base también lo bloquea) */
+.rol-secretaria .oculto-secretaria { display: none !important; }
