@@ -1,6 +1,6 @@
 // Se sube la versión del cache cada vez que cambian los archivos de la app,
 // para forzar a los navegadores a descargar la versión nueva.
-const CACHE = 'consultorio-v44';
+const CACHE = 'consultorio-v45';
 
 // Cache aparte para Google Fonts (Plus Jakarta Sans + JetBrains Mono).
 // Se conserva entre versiones para que la tipografía funcione offline.
@@ -31,6 +31,7 @@ const ASSETS = [
   './js/copiaSeguridad.js',
   './js/equipo.js',
   './js/agendaEquipo.js',
+  './js/sincronizacion.js',
   './js/historiaClinica.js',
   './js/archivos.js',
   './js/emails.js',

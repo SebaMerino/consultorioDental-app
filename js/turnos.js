@@ -117,7 +117,6 @@ function actualizarSelectPac() {
     const modoEdicion = !!turnoEditId;
     // undefined = la clínica no usa agenda por odontóloga (no se toca el dato).
     const profesionalId = typeof profesionalElegidoTurno === 'function' ? profesionalElegidoTurno() : undefined;
-    const turnosQueChocan = typeof turnosQueChocanCon === 'function' ? turnosQueChocanCon(turnos, profesionalId) : turnos;
     const laborable = typeof esLaborablePara === 'function' ? esLaborablePara(fecha, profesionalId) : esHabilidado(fecha);
     
     if (!pv) {
@@ -144,14 +143,17 @@ function actualizarSelectPac() {
       return;
     }
 
-    const turnoEnHorario = buscarTurnoEnHorario(turnosQueChocan, fecha, hora, turnoEditId);
+    // Trae los turnos de ese día que pudo haber dado otra persona.
+    if (typeof refrescarTurnosDelDia === 'function') await refrescarTurnosDelDia(fecha);
+    const turnosQueChocanAhora = typeof turnosQueChocanCon === 'function' ? turnosQueChocanCon(turnos, profesionalId) : turnos;
+    const turnoEnHorario = buscarTurnoEnHorario(turnosQueChocanAhora, fecha, hora, turnoEditId);
     if (turnoEnHorario) {
       const pacienteEnHorario = pacientes.find(p => p.id === turnoEnHorario.pacId);
       mostrarError('Ese horario ya está ocupado' + (pacienteEnHorario ? ' por ' + pacienteEnHorario.nombre : '') + '. Elegí otro horario.');
       return;
     }
 
-    const superpuesto = buscarTurnoSuperpuesto(turnosQueChocan, fecha, hora, duracion, turnoEditId);
+    const superpuesto = buscarTurnoSuperpuesto(turnosQueChocanAhora, fecha, hora, duracion, turnoEditId);
     if (superpuesto && !confirm('Este turno se superpone con el de ' + textoSuperposicion(superpuesto) + '. ¿Agendarlo igual?')) {
       return;
     }
