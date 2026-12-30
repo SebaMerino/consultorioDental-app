@@ -20,9 +20,9 @@ let invitacionesEquipo = [];
 let secretariaDisponible = false;
 
 const ROLES_EQUIPO = {
-  admin: 'Administradora',
-  odontologa: 'Odontóloga',
-  secretaria: 'Secretaria'
+  admin: 'Administración',
+  odontologa: 'Profesional',
+  secretaria: 'Recepción'
 };
 
 function limpiarEquipoEnMemoria() {
@@ -110,7 +110,7 @@ function aplicarPermisosEquipo() {
   aviso.className = 'aviso-baja-equipo';
   aviso.setAttribute('role', 'alert');
   aviso.innerHTML = icon('alert') + '<div><strong>Tu acceso a la clínica fue dado de baja.</strong> ' +
-    'Ya no podés ver ni cargar pacientes ni turnos. Si creés que es un error, hablá con la administradora de la clínica.</div>';
+    'Ya no podés ver ni cargar pacientes ni turnos. Si creés que es un error, hablá con Administración de la clínica.</div>';
   main.prepend(aviso);
 }
 
@@ -156,9 +156,9 @@ function htmlMiembro(m, soyAdmin) {
     acciones = '<div class="eq-acciones">' +
       '<label class="visually-hidden" for="eq-rol-' + escapeHtml(m.user_id) + '">Perfil de ' + escapeHtml(nombre) + '</label>' +
       '<select id="eq-rol-' + escapeHtml(m.user_id) + '" class="form-input eq-rol-select" data-user="' + escapeHtml(m.user_id) + '" onchange="cambiarRolEquipo(this.dataset.user, this.value)">' +
-        '<option value="odontologa"' + (m.rol === 'odontologa' ? ' selected' : '') + '>Odontóloga</option>' +
-        '<option value="admin"' + (m.rol === 'admin' ? ' selected' : '') + '>Administradora</option>' +
-        (secretariaDisponible || m.rol === 'secretaria' ? '<option value="secretaria"' + (m.rol === 'secretaria' ? ' selected' : '') + '>Secretaria</option>' : '') +
+        '<option value="odontologa"' + (m.rol === 'odontologa' ? ' selected' : '') + '>Profesional</option>' +
+        '<option value="admin"' + (m.rol === 'admin' ? ' selected' : '') + '>Administración</option>' +
+        (secretariaDisponible || m.rol === 'secretaria' ? '<option value="secretaria"' + (m.rol === 'secretaria' ? ' selected' : '') + '>Recepción</option>' : '') +
       '</select>' +
       '<button type="button" class="btn btn-ghost eq-quitar" data-user="' + escapeHtml(m.user_id) + '" onclick="quitarMiembroEquipo(this.dataset.user)">Dar de baja</button>' +
       '</div>';
@@ -169,7 +169,7 @@ function htmlMiembro(m, soyAdmin) {
       (m.email && m.email !== nombre ? '<div class="eq-email">' + escapeHtml(m.email) + '</div>' : '') +
     '</div>' +
     '<span class="badge ' + (m.activo ? (m.rol === 'admin' ? 'b-info' : 'b-ok') : 'b-neutral') + '">' +
-      escapeHtml(m.activo ? (ROLES_EQUIPO[m.rol] || m.rol) : 'Dada de baja') + '</span>' +
+      escapeHtml(m.activo ? (ROLES_EQUIPO[m.rol] || m.rol) : 'De baja') + '</span>' +
     acciones +
     '</li>';
 }
@@ -184,7 +184,7 @@ function renderEquipo() {
     return;
   }
   if (accesoDadoDeBaja()) {
-    cont.innerHTML = emptyState('alert', 'Tu acceso fue dado de baja', 'Si la administradora te pasó un código nuevo, escribilo acá abajo.') +
+    cont.innerHTML = emptyState('alert', 'Tu acceso fue dado de baja', 'Si Administración te pasó un código nuevo, escribilo acá abajo.') +
       htmlUnirseConCodigo();
     return;
   }
@@ -210,7 +210,7 @@ function renderEquipo() {
   html += '<div class="sec">Personas (' + activos.length + ')</div>' +
     '<ul class="eq-lista">' + activos.map(m => htmlMiembro(m, soyAdmin)).join('') + '</ul>';
   if (deBaja.length && soyAdmin) {
-    html += '<details class="eq-bajas"><summary>Dadas de baja (' + deBaja.length + ')</summary>' +
+    html += '<details class="eq-bajas"><summary>De baja (' + deBaja.length + ')</summary>' +
       '<ul class="eq-lista">' + deBaja.map(m => htmlMiembro(m, soyAdmin)).join('') + '</ul>' +
       '<p class="fg-help">Lo que cargaron (pacientes, turnos e historia clínica) sigue en la clínica.</p></details>';
   }
@@ -218,15 +218,15 @@ function renderEquipo() {
   // Invitar
   if (soyAdmin) {
     html += '<div class="sec">Invitar a alguien</div>' +
-      '<p class="fg-help" style="margin:0 0 10px">Generá un código y pasáselo a la persona. Ella entra con su propia cuenta, va a la sección Clínica (en el celular: Mi configuración → Clínica y equipo) y escribe el código. Cada código sirve una sola vez y vence a los 7 días.</p>' +
+      '<p class="fg-help" style="margin:0 0 10px">Generá un código y pasáselo a la persona. Entra con su propia cuenta, va a la sección Clínica (en el celular: Mi configuración → Clínica y equipo) y escribe el código. Cada código sirve una sola vez y vence a los 7 días.</p>' +
       '<div class="eq-fila">' +
         '<label class="visually-hidden" for="eq-rol-nuevo">Perfil de la persona invitada</label>' +
         '<select id="eq-rol-nuevo" class="form-input">' +
-          '<option value="odontologa">Odontóloga</option>' +
-          '<option value="admin">Administradora</option>' +
+          '<option value="odontologa">Profesional (atiende pacientes)</option>' +
+          '<option value="admin">Administración</option>' +
           (secretariaDisponible
-            ? '<option value="secretaria">Secretaria (agenda, contactos y cobros; sin datos clínicos)</option>'
-            : '<option value="secretaria" disabled>Secretaria (hay que aplicar migracion_secretaria.sql)</option>') +
+            ? '<option value="secretaria">Recepción (agenda, contactos y cobros; sin datos clínicos)</option>'
+            : '<option value="secretaria" disabled>Recepción (hay que aplicar migracion_secretaria.sql)</option>') +
         '</select>' +
         '<button type="button" class="btn btn-green" id="btn-eq-invitar" onclick="crearInvitacionEquipo()">' + icon('users') + 'Generar código</button>' +
       '</div>';
@@ -251,7 +251,7 @@ function renderEquipo() {
 
 function htmlUnirseConCodigo() {
   return '<div class="sec">¿Te invitaron a una clínica?</div>' +
-    '<p class="fg-help" style="margin:0 0 10px">Escribí el código que te pasó la administradora. Sólo se puede si todavía no cargaste pacientes ni turnos en esta cuenta.</p>' +
+    '<p class="fg-help" style="margin:0 0 10px">Escribí el código que te pasó Administración. Sólo se puede si todavía no cargaste pacientes ni turnos en esta cuenta.</p>' +
     '<div class="eq-fila">' +
       '<input id="eq-codigo" class="form-input num" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="Ej: ABCD-2345" aria-label="Código de invitación">' +
       '<button type="button" class="btn btn-secondary" id="btn-eq-unirme" onclick="unirseConCodigo()">Unirme</button>' +
@@ -267,7 +267,15 @@ function formatearCodigo(codigo) {
 // para la usuaria (ver migracion_equipo.sql).
 function mensajeErrorEquipo(error, porDefecto) {
   const texto = error && error.message ? String(error.message) : '';
-  return texto && !/fetch|network|JWT|permission denied/i.test(texto) ? texto : porDefecto;
+  return texto && !/fetch|network|JWT|permission denied/i.test(texto) ? textoPerfilesBase(texto) : porDefecto;
+}
+
+// La base escribe los perfiles con los nombres viejos ("la administradora"):
+// se muestran con los nombres actuales sin tener que tocar la base.
+function textoPerfilesBase(texto) {
+  return String(texto)
+    .replace(/al menos una administradora/gi, 'al menos una persona en Administración')
+    .replace(/la administradora/gi, 'Administración')
 }
 
 async function ejecutarAccionEquipo(botonId, accion) {
@@ -338,14 +346,14 @@ async function quitarMiembroEquipo(userId) {
   if (error) return mostrarError(mensajeErrorEquipo(error, 'No se pudo dar de baja. Revisá tu conexión.'));
   await cargarEquipo();
   renderEquipo();
-  mostrarMensaje(nombre + ' fue dada de baja.', 'success');
+  mostrarMensaje(nombre + ' ya no tiene acceso a la clínica.', 'success');
 }
 
 async function cambiarRolEquipo(userId, rol) {
   const nombre = nombreDeMiembro(userId);
   const { error } = await supabaseClient.rpc('cambiar_rol_miembro', { p_user_id: userId, p_rol: rol });
   if (error) mostrarError(mensajeErrorEquipo(error, 'No se pudo cambiar el perfil. Revisá tu conexión.'));
-  else mostrarMensaje(nombre + ' ahora es ' + (ROLES_EQUIPO[rol] || rol) + '.', 'success');
+  else mostrarMensaje(nombre + ' ahora tiene el perfil ' + (ROLES_EQUIPO[rol] || rol) + '.', 'success');
   await cargarEquipo();
   renderEquipo();
 }

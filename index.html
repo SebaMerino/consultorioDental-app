@@ -183,7 +183,7 @@
   <div class="agenda-filters">
     <label class="filter-search" for="agenda-buscar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="agenda-buscar" type="search" placeholder="Buscar paciente o motivo" oninput="renderAgenda()"></label>
     <label class="filter-select" for="agenda-estado"><span>Estado</span><select id="agenda-estado" onchange="renderAgenda()"><option value="todos">Todos</option><option value="activo">Activos</option><option value="confirmado">Confirmados</option><option value="pendiente">Sin confirmar</option><option value="cancelado">Cancelados</option><option value="ausente">Ausencias</option></select></label>
-  <label class="filter-select" for="agenda-profesional" id="agenda-profesional-wrap" hidden><span>Odontóloga</span><select id="agenda-profesional" onchange="cambiarFiltroProfesional(this.value)"></select></label>
+  <label class="filter-select" for="agenda-profesional" id="agenda-profesional-wrap" hidden><span>Profesional</span><select id="agenda-profesional" onchange="cambiarFiltroProfesional(this.value)"></select></label>
   <div class="seg" id="agenda-vistas" role="group" aria-label="Vista de la agenda">
       <button type="button" data-vista="lista" onclick="cambiarVistaAgenda('lista')" aria-pressed="false">Lista</button>
       <button type="button" data-vista="dia" onclick="cambiarVistaAgenda('dia')" aria-pressed="false">Día</button>
@@ -313,7 +313,7 @@
   <section class="panel clinica-panel"><div id="eq-contenido" aria-live="polite"></div></section>
   <section class="panel clinica-panel" id="cfg-bloq-clinica-wrap" hidden>
     <div class="sec" style="margin-top:0">Días bloqueados de toda la clínica</div>
-    <p class="cfg-ayuda">Feriados o días en que la clínica cierra: nadie atiende. Los carga la administradora.</p>
+    <p class="cfg-ayuda">Feriados o días en que la clínica cierra: nadie atiende. Los carga Administración.</p>
     <div id="cfg-bloq-clinica-lista" style="margin-bottom:8px"></div>
     <div class="fg-row" id="cfg-bloq-clinica-form">
       <div class="fg"><input id="cfg-bloq-clinica-fecha" type="date" aria-label="Fecha a bloquear para toda la clínica"></div>
@@ -350,7 +350,7 @@
     <div class="fg"><label for="tn-os">Obra Social</label><input id="tn-os" type="text" list="lista-obras-sociales" autocomplete="off" placeholder="Elegí de la lista o escribila"></div>
     <div class="fg oculto-secretaria"><label for="tn-obs">Observaciones (alergias, medicación...)</label><textarea id="tn-obs" placeholder="Ej: Alergia a penicilina..."></textarea></div>
   </div>
-  <div class="fg" id="fg-profesional" hidden><label for="f-profesional">Odontóloga</label><select id="f-profesional"></select></div>
+  <div class="fg" id="fg-profesional" hidden><label for="f-profesional">Profesional</label><select id="f-profesional"></select></div>
   <div class="fg-row">
     <div class="fg"><label for="f-fecha">Fecha *</label><input id="f-fecha" type="date"></div>
     <div class="fg"><label for="f-hora">Hora *</label><input id="f-hora" class="num" type="time"></div>

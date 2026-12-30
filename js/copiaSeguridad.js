@@ -44,7 +44,7 @@ async function descargarCopiaSeguridad() {
   const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
   if (!user) return mostrarError('Iniciá sesión para descargar la copia de seguridad.');
   if (typeof esAdminEquipo === 'function' && !esAdminEquipo()) {
-    return mostrarError('Sólo la administradora de la clínica puede descargar la copia de seguridad.');
+    return mostrarError('Sólo Administración puede descargar la copia de seguridad de la clínica.');
   }
   if (!confirm('Se descargará un archivo con TODOS los datos de tu consultorio, incluida la historia clínica de los pacientes. Guardalo en un lugar seguro y no lo compartas. ¿Continuar?')) return;
 

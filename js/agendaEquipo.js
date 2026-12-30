@@ -155,7 +155,7 @@ function renderFiltroProfesional() {
   if (!visible) return;
   const uid = userIdActual();
   const hayTurnosSinAsignar = turnos.some(t => !t.profesionalId);
-  sel.innerHTML = '<option value="todas">Todas</option>' +
+  sel.innerHTML = '<option value="todas">Todos</option>' +
     profesionalesActivos().map(p => '<option value="' + escapeHtml(p.user_id) + '">' + escapeHtml(p.nombre) + (p.user_id === uid ? ' (vos)' : '') + '</option>').join('') +
     (hayTurnosSinAsignar ? '<option value="sin">Sin asignar</option>' : '');
   sel.value = filtroProfesionalAgenda();
