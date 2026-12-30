@@ -80,6 +80,8 @@ async function cargarEquipo() {
   // Etapa 3 (migracion_agenda_equipo.sql): agenda por odontóloga.
   if (!version.error && Number(version.data) >= 3 && typeof cargarAgendaEquipo === 'function') {
     await cargarAgendaEquipo();
+    // migracion_atiende_pacientes.sql: "Atiendo pacientes: sí / no".
+    atiendeDisponible = Number(version.data) >= 4;
   }
 
   if (miMembresia.rol === 'admin') {

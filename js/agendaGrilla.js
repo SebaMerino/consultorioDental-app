@@ -283,7 +283,7 @@ function renderAgendaGrilla() {
     profesionalesActivos().forEach(p => {
       columnasDef.push({ d, ds, delDia: delDia.filter(t => t.profesionalId === p.user_id), prof: p });
     });
-    const otros = delDia.filter(t => !t.profesionalId || !profesionalesActivos().some(p => p.user_id === t.profesionalId));
+    const otros = delDia.filter(turnoSinProfesionalVisible);
     if (otros.length) columnasDef.push({ d, ds, delDia: otros, prof: 'sin' });
   });
 

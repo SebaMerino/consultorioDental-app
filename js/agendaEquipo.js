@@ -10,12 +10,14 @@
 let agendaEquipoDisponible = false; // migración aplicada (version_equipo >= 3)
 let profesionalesAgenda = [];       // [{ user_id, nombre, rol, activo, dias, desde, hasta, bloqueados }]
 let bloqueadosClinica = [];         // [{ fecha, motivo }] de toda la clínica
+let atiendeDisponible = false;      // migracion_atiende_pacientes.sql (version_equipo >= 4)
 
 // Colores de cada profesional, en el orden en que se sumaron a la clínica.
 const COLORES_PROFESIONAL = ['#0f766e', '#7c3aed', '#c2410c', '#be123c', '#1d4ed8', '#4d7c0f', '#a16207', '#0e7490'];
 
 function limpiarAgendaEquipo() {
   agendaEquipoDisponible = false;
+  atiendeDisponible = false;
   profesionalesAgenda = [];
   bloqueadosClinica = [];
   if (typeof filtroProfesionalMemoria !== 'undefined') filtroProfesionalMemoria = null;
@@ -34,6 +36,8 @@ async function cargarAgendaEquipo() {
     nombre: normalizarTexto(p.nombre) || 'Profesional',
     rol: p.rol,
     activo: p.activo !== false,
+    // Sin migracion_atiende_pacientes.sql no viene: todas atienden.
+    atiende: p.atiende !== false,
     dias: Array.isArray(p.dias) ? p.dias.map(Number) : [1, 2, 3, 4, 5],
     desde: normalizarHora(p.desde || '09:00'),
     hasta: normalizarHora(p.hasta || '18:00'),
@@ -43,14 +47,24 @@ async function cargarAgendaEquipo() {
   agendaEquipoDisponible = true;
 }
 
-// Profesionales que hoy pueden recibir turnos.
+// Profesionales que hoy pueden recibir turnos (activos y que atienden).
 function profesionalesActivos() {
-  return profesionalesAgenda.filter(p => p.activo);
+  return profesionalesAgenda.filter(p => p.activo && p.atiende);
 }
 
-// La agenda por odontóloga sólo se muestra si hay más de una.
+// Turno con un profesional que ya no recibe turnos (de baja o no atiende):
+// se muestra con los "Sin asignar".
+function turnoSinProfesionalVisible(t) {
+  return !t.profesionalId || !profesionalesActivos().some(p => p.user_id === t.profesionalId);
+}
+
+// La agenda por profesional se usa si hay más de uno, o si el único que
+// atiende es otra persona (por ejemplo, la administradora no atiende o es
+// Recepción): así se usan los días y horarios de quien atiende.
 function hayVariasProfesionales() {
-  return agendaEquipoDisponible && profesionalesActivos().length > 1;
+  if (!agendaEquipoDisponible) return false;
+  const activos = profesionalesActivos();
+  return activos.length > 1 || (activos.length === 1 && activos[0].user_id !== userIdActual());
 }
 
 function profesionalPorId(id) {
@@ -82,7 +96,7 @@ function soyProfesional() {
 // conectada si atiende, o la primera de la lista.
 function profesionalPorDefecto() {
   const filtro = filtroProfesionalAgenda();
-  if (profesionalPorId(filtro) && profesionalPorId(filtro).activo) return filtro;
+  if (profesionalesActivos().some(p => p.user_id === filtro)) return filtro;
   if (soyProfesional()) return userIdActual();
   const activas = profesionalesActivos();
   return activas.length ? activas[0].user_id : null;
@@ -136,30 +150,48 @@ function filtroProfesionalAgenda() {
 function cambiarFiltroProfesional(valor) {
   filtroProfesionalMemoria = valor || 'todas';
   try { localStorage.setItem(claveFiltroProfesional(), filtroProfesionalMemoria); } catch (e) { /* sin almacenamiento local */ }
+  // El mismo filtro vale para Agenda, Calendario y Alertas.
   renderAgenda();
+  if (typeof renderCalendario === 'function') renderCalendario();
+  if (typeof renderAlertas === 'function') renderAlertas();
 }
 
 function pasaFiltroProfesional(t) {
   const filtro = filtroProfesionalAgenda();
   if (filtro === 'todas') return true;
-  if (filtro === 'sin') return !t.profesionalId;
+  if (filtro === 'sin') return turnoSinProfesionalVisible(t);
   return t.profesionalId === filtro;
 }
 
+// Selectores "Profesional" de Agenda, Calendario y Alertas.
+const FILTROS_PROFESIONAL = [
+  ['agenda-profesional-wrap', 'agenda-profesional'],
+  ['cal-profesional-wrap', 'cal-profesional'],
+  ['al-profesional-wrap', 'al-profesional']
+];
+
 function renderFiltroProfesional() {
-  const wrap = document.getElementById('agenda-profesional-wrap');
-  const sel = document.getElementById('agenda-profesional');
-  if (!wrap || !sel) return;
   const visible = hayVariasProfesionales();
-  wrap.hidden = !visible;
-  if (!visible) return;
   const uid = userIdActual();
-  const hayTurnosSinAsignar = turnos.some(t => !t.profesionalId);
-  sel.innerHTML = '<option value="todas">Todos</option>' +
+  const hayTurnosSinAsignar = visible && turnos.some(turnoSinProfesionalVisible);
+  const opciones = visible ? '<option value="todas">Todos</option>' +
     profesionalesActivos().map(p => '<option value="' + escapeHtml(p.user_id) + '">' + escapeHtml(p.nombre) + (p.user_id === uid ? ' (vos)' : '') + '</option>').join('') +
-    (hayTurnosSinAsignar ? '<option value="sin">Sin asignar</option>' : '');
-  sel.value = filtroProfesionalAgenda();
-  if (sel.value !== filtroProfesionalAgenda()) sel.value = 'todas';
+    (hayTurnosSinAsignar ? '<option value="sin">Sin asignar</option>' : '') : '';
+  FILTROS_PROFESIONAL.forEach(([wrapId, selId]) => {
+    const wrap = document.getElementById(wrapId);
+    const sel = document.getElementById(selId);
+    if (!wrap || !sel) return;
+    wrap.hidden = !visible;
+    if (!visible) return;
+    sel.innerHTML = opciones;
+    sel.value = filtroProfesionalAgenda();
+    if (sel.value !== filtroProfesionalAgenda()) sel.value = 'todas';
+  });
+}
+
+// Turnos que pasan el filtro (sin agenda por profesional: todos).
+function filtrarPorProfesional(lista) {
+  return hayVariasProfesionales() ? lista.filter(pasaFiltroProfesional) : lista;
 }
 
 // ------------------------------------------
@@ -176,11 +208,13 @@ function prepararProfesionalTurno(valor) {
     return;
   }
   const opciones = profesionalesActivos().slice();
-  // Un turno viejo de alguien dado de baja conserva su nombre.
+  // Un turno viejo de alguien dado de baja (o que ya no atiende) conserva su nombre.
   const actual = profesionalPorId(valor);
-  if (actual && !actual.activo) opciones.push(actual);
+  const fuera = actual && !opciones.includes(actual);
+  if (fuera) opciones.push(actual);
   sel.innerHTML = (valor ? '' : '<option value="">Sin asignar</option>') +
-    opciones.map(p => '<option value="' + escapeHtml(p.user_id) + '">' + escapeHtml(p.nombre) + (p.activo ? '' : ' (de baja)') + '</option>').join('');
+    opciones.map(p => '<option value="' + escapeHtml(p.user_id) + '">' + escapeHtml(p.nombre) +
+      (p === actual && fuera ? (p.activo ? ' (no atiende)' : ' (de baja)') : '') + '</option>').join('');
   sel.value = valor || '';
 }
 
@@ -265,4 +299,54 @@ function sincronizarMiHorarioAgenda() {
   p.hasta = config.hasta;
   p.bloqueados = config.bloqueados.slice();
   if (normalizarTexto(config.dra)) p.nombre = normalizarTexto(config.dra);
+}
+
+// ------------------------------------------
+// "Atiendo pacientes" (sólo Administración, migracion_atiende_pacientes.sql)
+// ------------------------------------------
+
+function puedeElegirAtiendo() {
+  // Sólo tiene sentido si hay alguien más en la clínica (si no, ¿quién atiende?).
+  return atiendeDisponible && typeof miMembresia !== 'undefined' && !!miMembresia &&
+    miMembresia.activo && miMembresia.rol === 'admin' &&
+    (yoAtiendo() === false || profesionalesAgenda.some(p => p.user_id !== userIdActual() && p.activo));
+}
+
+function yoAtiendo() {
+  const p = profesionalPorId(userIdActual());
+  return !p || p.atiende !== false;
+}
+
+// Muestra la opción y oculta los horarios propios si no atiende.
+function renderAtiendoConfig() {
+  const wrap = document.getElementById('cfg-atiende-wrap');
+  const check = document.getElementById('cfg-atiende');
+  if (!wrap || !check) return;
+  wrap.hidden = !puedeElegirAtiendo();
+  check.checked = yoAtiendo();
+  actualizarHorariosPropios();
+}
+
+function actualizarHorariosPropios() {
+  const check = document.getElementById('cfg-atiende');
+  const horarios = document.getElementById('cfg-horarios-propios');
+  if (!horarios) return;
+  horarios.hidden = puedeElegirAtiendo() && check && !check.checked;
+}
+
+// Guarda el cambio en la base. Devuelve false si no se pudo.
+async function guardarAtiendo() {
+  const check = document.getElementById('cfg-atiende');
+  if (!puedeElegirAtiendo() || !check || check.checked === yoAtiendo()) return true;
+  const { error } = await supabaseClient.rpc('cambiar_atiendo', { p_atiende: check.checked });
+  if (error) {
+    const texto = typeof textoPerfilesBase === 'function' ? textoPerfilesBase(error.message || '') : error.message;
+    mostrarError(texto && !/fetch|network|JWT/i.test(texto) ? texto : 'No se pudo guardar si atendés pacientes. Probá de nuevo.');
+    return false;
+  }
+  const yo = profesionalPorId(userIdActual());
+  if (yo) yo.atiende = check.checked;
+  // Si estaba filtrando por sí misma y ya no atiende, vuelve a "Todos".
+  if (!check.checked && filtroProfesionalAgenda() === userIdActual()) cambiarFiltroProfesional('todas');
+  return true;
 }

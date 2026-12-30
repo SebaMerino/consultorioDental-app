@@ -101,7 +101,8 @@ function abrirRecordatorioEmail(turnoId) {
 }
 
 function turnosDeManana() {
-  return turnos
+  const lista = typeof filtrarPorProfesional === 'function' ? filtrarPorProfesional(turnos) : turnos;
+  return lista
     .filter(t => diffD(t.fecha) === 1 && t.estado !== 'cancelado' && t.estado !== 'ausente')
     .sort((a, b) => a.hora.localeCompare(b.hora));
 }

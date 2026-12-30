@@ -60,6 +60,8 @@ async function init() {
     initPWA();
     // Trae solo lo que cargan las demás personas de la clínica.
     if (typeof iniciarSincronizacion === 'function') iniciarSincronizacion();
+    // La primera vez, pide el nombre (js/config.js).
+    if (typeof pedirNombreSiFalta === 'function') setTimeout(pedirNombreSiFalta, 400);
   }
 
   function initAppInteractions() {

@@ -3,6 +3,9 @@
 // ==========================================
 
 function renderCalendario() {
+    if (typeof renderFiltroProfesional === 'function') renderFiltroProfesional();
+    const conProf = typeof hayVariasProfesionales === 'function' && hayVariasProfesionales();
+    const visibles = typeof filtrarPorProfesional === 'function' ? filtrarPorProfesional(turnos) : turnos;
     document.getElementById('cal-tit').textContent = MESES[calMes] + ' ' + calAnio;
     document.getElementById('cal-labels').innerHTML = DIASC.map(d => '<div class="cal-day-label">' + d + '</div>').join('');
     
@@ -19,7 +22,15 @@ function renderCalendario() {
       const esH = ds === hoyStr;
       const esSel = ds === calSel;
       const bloq = !esHabilidado(ds);
-      const dot = turnos.some(t => t.fecha === ds && t.estado !== 'cancelado' && t.estado !== 'ausente') ? '<div class="cal-dot"></div>' : '';
+      const delDia = visibles.filter(t => t.fecha === ds && t.estado !== 'cancelado' && t.estado !== 'ausente');
+      let dot = '';
+      if (delDia.length && conProf) {
+        // Un puntito del color de cada profesional con turnos ese día.
+        const ids = [...new Set(delDia.map(t => turnoSinProfesionalVisible(t) ? 'sin' : t.profesionalId))].slice(0, 4);
+        dot = '<div class="cal-dots">' + ids.map(id => '<span class="cal-dot"' + (id === 'sin' ? '' : ' style="background:' + colorProfesional(id) + '"') + '></span>').join('') + '</div>';
+      } else if (delDia.length) {
+        dot = '<div class="cal-dot"></div>';
+      }
       
       let cls = 'cal-cell';
       if (esSel) cls += ' cal-sel';
@@ -31,7 +42,7 @@ function renderCalendario() {
     
     document.getElementById('cal-grid').innerHTML = cells;
     
-    const dt = turnos.filter(t => t.fecha === calSel && t.estado !== 'cancelado' && t.estado !== 'ausente').sort((a, b) => a.hora.localeCompare(b.hora));
+    const dt = visibles.filter(t => t.fecha === calSel && t.estado !== 'cancelado' && t.estado !== 'ausente').sort((a, b) => a.hora.localeCompare(b.hora));
     const lbl = parseDate(calSel).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
     
     const bloqInfo = esBloqueado(calSel) ?

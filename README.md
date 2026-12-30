@@ -39,6 +39,7 @@ Ejecutá una vez, en el SQL Editor del proyecto Supabase y en este orden:
 8. `supabase/migracion_agenda_equipo.sql` (después de la 7): **agenda por odontóloga**. Cada turno indica con qué odontóloga es; cada una tiene su color, sus días y horarios (los carga en su Configuración) y en la vista Día se ve una columna por odontóloga. La administradora carga los días bloqueados de toda la clínica (feriados). Con una sola odontóloga, o sin esta migración, la agenda se ve como antes.
 9. `supabase/migracion_nombre_profesional.sql`: las cuentas nuevas arrancan con "Tu nombre" vacío (antes quedaba un nombre de ejemplo). No cambia cuentas existentes.
 10. `supabase/migracion_tiempo_real.sql`: activa el tiempo real de Supabase para que lo que carga una persona de la clínica les aparezca al instante a las demás. Sin esta migración la app igual se actualiza sola al volver a ella y cada 3 minutos.
+11. `supabase/migracion_atiende_pacientes.sql`: agrega la opción "Atiendo pacientes" para quienes tienen perfil Administración (si no atienden, no aparecen en la agenda ni se les asignan turnos). Sin esta migración la opción no aparece y todo funciona como antes.
 
 Mientras la migración 3 no esté aplicada, la app sigue guardando los tratamientos como antes.
 
