@@ -6,6 +6,7 @@ function abrirConfig() {
   const compacto = document.getElementById('cfg-compacto');
   if (compacto) compacto.checked = modoCompactoActivo();
     document.getElementById('cfg-dra').value = config.dra;
+    document.getElementById('cfg-dra').classList.remove('input-error');
     const mat = document.getElementById('cfg-matricula');
     if (mat) {
       mat.value = config.matricula || '';
@@ -65,7 +66,14 @@ function abrirConfig() {
   }
   
   async function guardarConfig() {
-    config.dra = normalizarTexto(document.getElementById('cfg-dra').value) || config.dra;
+    const nombre = normalizarTexto(document.getElementById('cfg-dra').value);
+    if (!nombre) {
+      mostrarError('Escribí tu nombre: es el que ven los pacientes en los recordatorios.');
+      marcarCampoInvalido('cfg-dra');
+      return;
+    }
+    document.getElementById('cfg-dra').classList.remove('input-error');
+    config.dra = nombre;
     const mat = document.getElementById('cfg-matricula');
     if (mat && hcDisponible) config.matricula = normalizarTexto(mat.value);
     config.desde = document.getElementById('cfg-desde').value;

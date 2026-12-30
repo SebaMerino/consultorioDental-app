@@ -159,13 +159,15 @@ function profesionalDelTurno(t) {
   return typeof nombreProfesionalTurno === 'function' ? nombreProfesionalTurno(t) : nombreProfesionalActual();
 }
 
+// Nombre que ven los pacientes: el escrito en Configuración ("Tu nombre")
+// y, si está vacío, el de la cuenta o el email.
 function nombreProfesionalActual() {
   const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
-  const nombreRegistrado = user && user.user_metadata ? normalizarTexto(user.user_metadata.full_name) : '';
-  if (nombreRegistrado) return nombreRegistrado;
-
   const nombreConfigurado = typeof config !== 'undefined' ? normalizarTexto(config.dra) : '';
-  return nombreConfigurado || (user ? user.email : 'Consultorio Dental');
+  if (nombreConfigurado) return nombreConfigurado;
+
+  const nombreRegistrado = user && user.user_metadata ? normalizarTexto(user.user_metadata.full_name) : '';
+  return nombreRegistrado || (user ? user.email : 'Consultorio Dental');
 }
 
 function validarTelefono(valor) {
