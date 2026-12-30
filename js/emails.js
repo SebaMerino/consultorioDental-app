@@ -61,7 +61,7 @@ function emailRecordatorio(t, paciente) {
   const pl = plantilla('recordatorio');
   const datos = {
     nombre: primerNombre(paciente.nombre),
-    profesional: nombreProfesionalActual(),
+    profesional: profesionalDelTurno(t),
     fecha: fechaLargaTurno(t),
     hora: t.hora
   };

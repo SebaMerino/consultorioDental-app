@@ -154,6 +154,11 @@ document.addEventListener('focusin', e => {
 });
 document.addEventListener('DOMContentLoaded', limitarFechasNacimiento);
 
+// Nombre de la odontóloga del turno (agenda por odontóloga) o el de siempre.
+function profesionalDelTurno(t) {
+  return typeof nombreProfesionalTurno === 'function' ? nombreProfesionalTurno(t) : nombreProfesionalActual();
+}
+
 function nombreProfesionalActual() {
   const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
   const nombreRegistrado = user && user.user_metadata ? normalizarTexto(user.user_metadata.full_name) : '';
@@ -329,6 +334,8 @@ function escapeHtml(str) {
 }
 
 function esBloqueado(ds) {
+  // Días bloqueados propios y, con la agenda por odontóloga, los de toda la clínica.
+  if (typeof esBloqueadoClinica === 'function' && esBloqueadoClinica(ds)) return true;
   return config.bloqueados.some(b => b.fecha === ds);
 }
 
@@ -396,13 +403,13 @@ function textoRecordatorioTurno(t, paciente) {
     year: 'numeric'
   }).replace(', ', ' ');
 
-  return '¡Hola, ' + nombre + '! Te recordamos tu turno con ' + nombreProfesionalActual() + ', el ' + fechaLinda + ' a las ' + t.hora + ' hs. Por favor, respondé SI para confirmar tu turno o NO para cancelarlo. ¡Gracias!';
+  return '¡Hola, ' + nombre + '! Te recordamos tu turno con ' + profesionalDelTurno(t) + ', el ' + fechaLinda + ' a las ' + t.hora + ' hs. Por favor, respondé SI para confirmar tu turno o NO para cancelarlo. ¡Gracias!';
 }
 
 function linkWhatsAppTurno(t, tipo = 'recordatorio') {
   const paciente = pacientes.find(p => p.id === t.pacId);
   const texto = tipo === 'confirmar'
-    ? '¡Hola, ' + (paciente ? paciente.nombre : 'Paciente') + '! Confirmá tu turno con ' + nombreProfesionalActual() + ' para el ' + parseDate(t.fecha).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(', ', ' ') + ' a las ' + t.hora + ' hs. Respondé SI para confirmar. ¡Gracias!'
+    ? '¡Hola, ' + (paciente ? paciente.nombre : 'Paciente') + '! Confirmá tu turno con ' + profesionalDelTurno(t) + ' para el ' + parseDate(t.fecha).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(', ', ' ') + ' a las ' + t.hora + ' hs. Respondé SI para confirmar. ¡Gracias!'
     : textoRecordatorioTurno(t, paciente);
 
   return 'https://wa.me/' + (telWhatsApp(t.tel) || '5490000000000') + '?text=' + encodeURIComponent(texto);
@@ -422,7 +429,7 @@ function linkEmailTurno(t) {
   });
   const asunto = 'Recordatorio de turno odontológico';
   const cuerpo = 'Hola ' + paciente.nombre + ',\n\nTe recordamos tu turno con ' +
-    nombreProfesionalActual() + ' para el ' + fecha + ' a las ' + t.hora +
+    profesionalDelTurno(t) + ' para el ' + fecha + ' a las ' + t.hora +
     ' hs.\n\nSi necesitás reprogramar, comunicate con el consultorio.\n\n¡Te esperamos!';
   const parametros = new URLSearchParams({
     view: 'cm',

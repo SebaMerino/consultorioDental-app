@@ -116,7 +116,8 @@ function mapTurnoDesdeDB(row) {
     estado: row.estado,
     recurrente: row.recurrente || null,
     duracion: Number(row.duracion) || 30,
-    esSugerido: !!row.es_sugerido
+    esSugerido: !!row.es_sugerido,
+    profesionalId: row.profesional_id || null
   };
 }
 
@@ -135,6 +136,8 @@ function mapTurnoHaciaDB(t, incluirId = true) {
   };
   // La columna existe sólo si se aplicó migracion_duracion_turnos.sql.
   if (duracionDisponible) fila.duracion = Number(t.duracion) || 30;
+  // La columna existe sólo si se aplicó migracion_agenda_equipo.sql.
+  if (typeof agendaEquipoDisponible !== 'undefined' && agendaEquipoDisponible) fila.profesional_id = t.profesionalId || null;
   if (incluirId) fila.id = t.id;
   return fila;
 }

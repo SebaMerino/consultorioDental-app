@@ -16,6 +16,7 @@ function abrirConfig() {
     document.getElementById('cfg-hasta').value = config.hasta;
     renderCfgDias();
     renderCfgBloqueados();
+    if (typeof renderBloqueosClinica === 'function') renderBloqueosClinica();
     document.getElementById('m-horarios').classList.add('open');
   }
   
@@ -81,6 +82,7 @@ function abrirConfig() {
       quitarBtnLoading('btn-guardar-config');
       return;
     }
+    if (typeof sincronizarMiHorarioAgenda === 'function') sincronizarMiHorarioAgenda();
     AppState.refrescar();
     mostrarMensaje('Configuración guardada correctamente.', 'success');
     cerrarModal('m-horarios');
