@@ -70,7 +70,7 @@ async function registrarAsiento(p, tipo, contenido, fechaAtencion, anulaId) {
     tipo,
     fecha_atencion: fechaAtencion || hoyStr,
     contenido: contenido || {},
-    autor_nombre: config.dra || null,
+    autor_nombre: nombreProfesionalActual() || null,
     autor_matricula: config.matricula || null
   };
   if (anulaId) fila.anula_id = anulaId;

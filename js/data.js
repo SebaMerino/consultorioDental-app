@@ -149,7 +149,7 @@ function mapTurnoHaciaDB(t, incluirId = true) {
 
 function mapConfigDesdeDB(row) {
   return {
-    dra: row.dra,
+    dra: row.dra || '',
     dias: row.dias || [1, 2, 3, 4, 5],
     desde: normalizarHora(row.desde),
     hasta: normalizarHora(row.hasta),
@@ -182,7 +182,7 @@ function mapConfigHaciaDB(c) {
 // (ver login.js -> arrancarApp() -> initApp() en main.js).
 
 let config = {
-  dra: 'PERALTA PILAR',
+  dra: '',
   dias: [1, 2, 3, 4, 5],
   desde: '09:00',
   hasta: '18:00',
@@ -224,7 +224,7 @@ function marcarTodoGuardado() {
 
 function limpiarDatosEnMemoria() {
   config = {
-    dra: 'PERALTA PILAR',
+    dra: '',
     dias: [1, 2, 3, 4, 5],
     desde: '09:00',
     hasta: '18:00',
