@@ -37,7 +37,7 @@ function renderDpInfo(p) {
     html += '<div class="alert-note" role="note">' + icon('alert') + '<span>' + escapeHtml(p.obs) + '</span></div>';
   } else if (p.tieneObservaciones) {
     // Perfil secretaria: sabe que hay indicaciones, pero no el detalle.
-    html += '<div class="alert-note" role="note">' + icon('alert') + '<span>Tiene observaciones clínicas (alergias, medicación…). Consultalas con la odontóloga.</span></div>';
+    html += '<div class="alert-note" role="note">' + icon('alert') + '<span>Tiene observaciones clínicas (alergias, medicación…). Consultalas con el profesional.</span></div>';
   }
 
   document.getElementById('dp-obs-wrap').innerHTML = html;

@@ -3,8 +3,12 @@
 // ==========================================
 
 function renderAlertas() {
-    const th = turnos.filter(t => t.fecha === hoyStr && t.estado !== 'cancelado' && t.estado !== 'ausente').sort((a, b) => a.hora.localeCompare(b.hora));
-    const c2 = turnos.filter(t => diffD(t.fecha) === 2 && !t.confirmado && t.estado !== 'cancelado' && t.estado !== 'ausente');
+    if (typeof renderFiltroProfesional === 'function') renderFiltroProfesional();
+    // El filtro "Profesional" sólo afecta los avisos de turnos; las
+    // ausencias y los cumpleaños son del paciente.
+    const turnosVista = typeof filtrarPorProfesional === 'function' ? filtrarPorProfesional(turnos) : turnos;
+    const th = turnosVista.filter(t => t.fecha === hoyStr && t.estado !== 'cancelado' && t.estado !== 'ausente').sort((a, b) => a.hora.localeCompare(b.hora));
+    const c2 = turnosVista.filter(t => diffD(t.fecha) === 2 && !t.confirmado && t.estado !== 'cancelado' && t.estado !== 'ausente');
     const conA = pacientes.filter(p => (p.ausencias || 0) >= 2);
 
     // 1. Panel de turnos programados para el día de hoy

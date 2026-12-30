@@ -5670,3 +5670,9 @@ body.compacto .agenda-filters { margin-bottom: 12px; }
 @media (max-width: 767px) {
   .nav-admin { display: none; }
 }
+
+/* Calendario y Alertas: filtro "Profesional" y puntitos por color */
+.view-heading .filtro-prof-vista { min-width: 200px; }
+.filter-select[hidden] { display: none; }
+.cal-dots { display: flex; gap: 2px; justify-content: center; }
+.cal-sel .cal-dots .cal-dot { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85); }

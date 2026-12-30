@@ -18,6 +18,7 @@ function abrirConfig() {
     renderCfgDias();
     renderCfgBloqueados();
     if (typeof renderBloqueosClinica === 'function') renderBloqueosClinica();
+    if (typeof renderAtiendoConfig === 'function') renderAtiendoConfig();
     document.getElementById('m-horarios').classList.add('open');
   }
   
@@ -85,6 +86,10 @@ function abrirConfig() {
     }
 
     setBtnLoading('btn-guardar-config');
+    if (typeof guardarAtiendo === 'function' && !await guardarAtiendo()) {
+      quitarBtnLoading('btn-guardar-config');
+      return;
+    }
     const guardado = await AppState.guardar();
     if (!guardado) {
       quitarBtnLoading('btn-guardar-config');
@@ -121,3 +126,68 @@ function toggleModoCompacto(activo) {
 }
 
 aplicarModoCompacto();
+
+// ------------------------------------------
+// Bienvenida: la primera vez que alguien entra sin nombre cargado, se lo
+// pide (y la matrícula si atiende pacientes). "Más tarde" la cierra hasta
+// el próximo ingreso.
+// ------------------------------------------
+const CLAVE_BIENVENIDA = 'consultorio-bienvenida-mas-tarde-';
+
+function pedirNombreSiFalta() {
+  const uid = userIdActual();
+  if (!uid || normalizarTexto(config.dra)) return;
+  if (typeof accesoDadoDeBaja === 'function' && accesoDadoDeBaja()) return;
+  try { if (sessionStorage.getItem(CLAVE_BIENVENIDA + uid)) return; } catch (e) { /* sin almacenamiento */ }
+  if (document.querySelector('.modal-bg.open')) return;
+
+  const nombreCuenta = typeof nombreProfesionalActual === 'function' ? nombreProfesionalActual() : '';
+  const input = document.getElementById('bv-nombre');
+  // Si la cuenta ya trae un nombre (no el email), se ofrece para confirmarlo.
+  input.value = nombreCuenta && !nombreCuenta.includes('@') ? nombreCuenta : '';
+  input.classList.remove('input-error');
+  const clinica = typeof consultorioActual !== 'undefined' && consultorioActual && consultorioActual.nombre;
+  document.getElementById('bv-intro').textContent = clinica
+    ? 'Ya formás parte de ' + clinica + '. Antes de empezar, contanos cómo te llamás.'
+    : 'Antes de empezar, contanos cómo te llamás.';
+  // Matrícula: para quien atiende pacientes (no Recepción).
+  const conMatricula = hcDisponible && !esSecretariaActual() &&
+    !(typeof yoAtiendo === 'function' && typeof puedeElegirAtiendo === 'function' && puedeElegirAtiendo() && !yoAtiendo());
+  document.getElementById('bv-matricula-wrap').hidden = !conMatricula;
+  document.getElementById('bv-matricula').value = config.matricula || '';
+  abrirModal('bienvenida');
+  setTimeout(() => input.focus(), 50);
+}
+
+function bienvenidaMasTarde() {
+  try { sessionStorage.setItem(CLAVE_BIENVENIDA + userIdActual(), '1'); } catch (e) { /* sin almacenamiento */ }
+  cerrarModal('m-bienvenida');
+}
+
+async function guardarBienvenida() {
+  const nombre = normalizarTexto(document.getElementById('bv-nombre').value);
+  if (!nombre) {
+    mostrarError('Escribí tu nombre para continuar, o tocá "Más tarde".');
+    marcarCampoInvalido('bv-nombre');
+    return;
+  }
+  const anterior = { dra: config.dra, matricula: config.matricula };
+  config.dra = nombre;
+  if (!document.getElementById('bv-matricula-wrap').hidden) {
+    config.matricula = normalizarTexto(document.getElementById('bv-matricula').value);
+  }
+  setBtnLoading('btn-guardar-bienvenida');
+  const guardado = await AppState.guardar();
+  quitarBtnLoading('btn-guardar-bienvenida');
+  if (!guardado) {
+    config.dra = anterior.dra;
+    config.matricula = anterior.matricula;
+    return;
+  }
+  if (typeof sincronizarMiHorarioAgenda === 'function') sincronizarMiHorarioAgenda();
+  const yo = typeof miembrosEquipo !== 'undefined' ? miembrosEquipo.find(m => m.user_id === userIdActual()) : null;
+  if (yo) yo.nombre = nombre;
+  AppState.refrescar();
+  cerrarModal('m-bienvenida');
+  mostrarMensaje('¡Listo, ' + nombre + '! Ya podés empezar.', 'success');
+}
