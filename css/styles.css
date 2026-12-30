@@ -5613,3 +5613,60 @@ body.compacto .agenda-filters { margin-bottom: 12px; }
   color: var(--text-secondary);
   font-size: var(--fs-xs);
 }
+
+/* ==========================================
+   Sección "Clínica" y acceso desde Mi configuración
+   ========================================== */
+.sidebar-title--admin { margin-top: var(--sp-4); }
+
+.clinica-grid {
+  display: grid;
+  gap: var(--sp-4);
+  max-width: 760px;
+}
+
+.clinica-panel .sec:first-child { margin-top: 0; }
+
+.cfg-ir-clinica {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  margin: 0 0 var(--sp-4);
+  padding: 12px 14px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent-soft-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cfg-ir-clinica:hover { border-color: var(--accent); }
+
+.cfg-ir-clinica-ico {
+  display: inline-grid;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--bg-surface);
+}
+
+.cfg-ir-clinica strong { display: block; font-size: var(--fs-sm); }
+.cfg-ir-clinica small { display: block; color: var(--text-secondary); font-size: var(--fs-2xs); }
+.cfg-ir-clinica-flecha { margin-left: auto; font-size: 1.4rem; line-height: 1; }
+
+.hdr-btn.hdr-config {
+  width: 40px;
+  padding: 0;
+  gap: 0;
+}
+
+/* En el celular la barra de abajo queda con los 5 botones de siempre:
+   a Clínica se entra desde Mi configuración. */
+@media (max-width: 767px) {
+  .nav-admin { display: none; }
+}

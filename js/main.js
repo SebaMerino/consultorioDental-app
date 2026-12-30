@@ -120,7 +120,8 @@ async function init() {
   }
   
   function goTab(t) {
-    const tabs = ['agenda', 'calendario', 'pacientes', 'dashboard', 'alertas'];
+    // El orden coincide con los botones de la barra lateral (.nav-btn).
+    const tabs = ['agenda', 'calendario', 'pacientes', 'dashboard', 'alertas', 'clinica'];
     const index = tabs.indexOf(t);
 
     if (index === -1) return;
@@ -130,6 +131,9 @@ async function init() {
     localStorage.setItem(clavePestana, t);
     if (t === 'dashboard' && typeof renderDashboard === 'function') {
       renderDashboard();
+    }
+    if (t === 'clinica' && typeof renderClinica === 'function') {
+      renderClinica();
     }
 
     cerrarMenu();
@@ -144,7 +148,8 @@ async function init() {
       calendario: 'Calendario',
       pacientes: 'Pacientes',
       dashboard: 'Estadísticas',
-      alertas: 'Alertas'
+      alertas: 'Alertas',
+      clinica: 'Clínica'
     };
     document.getElementById('hdr-page-title').textContent = titulos[t];
     
@@ -157,13 +162,8 @@ async function init() {
     const btn = document.getElementById('hdr-btn');
     if (!btn) return;
 
-    if (t === 'pacientes') {
+    if (t === 'pacientes' || t === 'clinica') {
       btn.style.display = 'none';
-    } else if (t === 'dashboard') {
-      btn.style.display = '';
-      btn.textContent = 'Configuración';
-      btn.dataset.icon = 'config';
-      btn.onclick = () => abrirConfig();
     } else {
       btn.style.display = '';
       btn.textContent = 'Nuevo turno';
