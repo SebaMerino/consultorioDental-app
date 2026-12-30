@@ -210,7 +210,8 @@ function renderBloqueosClinica() {
   if (wrap.hidden) return;
   const admin = typeof esAdminEquipo === 'function' && esAdminEquipo();
   const form = document.getElementById('cfg-bloq-clinica-form');
-  if (form) form.hidden = !admin;
+  // display, no hidden: la clase fg-row le pone display:flex.
+  if (form) form.style.display = admin ? '' : 'none';
   const lista = document.getElementById('cfg-bloq-clinica-lista');
   const ordenados = bloqueadosClinica.slice().sort((a, b) => a.fecha.localeCompare(b.fecha));
   lista.innerHTML = ordenados.length ?

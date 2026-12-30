@@ -46,6 +46,11 @@ El historial registra la fecha, la acción y los nombres de los campos modificad
 La migración activa RLS y configura el acceso a pacientes, turnos y configuración para que cada cuenta solo lea o modifique sus propias filas. También agrega una regla restrictiva que evita que una política permisiva más amplia anule ese aislamiento. La clave publicable del navegador no reemplaza las políticas de RLS.
 Al cerrar sesión también se eliminan de la memoria de la página los datos clínicos cargados.
 
+## Configuración y sección Clínica
+
+- **Mi configuración** (engranaje de arriba, en todas las pantallas): lo de cada persona. Nombre, matrícula, días y horarios de atención, días bloqueados propios (vacaciones) y modo compacto.
+- **Clínica** (barra lateral en la PC; en el celular, desde Mi configuración → Clínica y equipo): lo de toda la clínica. Nombre, equipo e invitaciones, feriados de la clínica y copia de seguridad. La administradora lo puede cambiar; el resto del equipo lo ve sin poder modificarlo.
+
 ## Historia clínica inalterable
 
 Pensada para cumplir la Ley 26.529 y el Decreto 1089/2012:

@@ -118,14 +118,28 @@ function aplicarPermisosEquipo() {
 // Pantalla "Equipo"
 // ------------------------------------------
 
-async function abrirEquipo() {
+// La sección "Clínica" (barra lateral en la PC; en el celular, desde
+// Mi configuración → Clínica y equipo).
+function irAClinica() {
   cerrarModal('m-horarios');
-  abrirModal('equipo');
+  goTab('clinica');
+}
+
+// Se mantiene por compatibilidad: antes abría la ventana del equipo.
+function abrirEquipo() {
+  irAClinica();
+}
+
+async function renderClinica() {
   const cont = document.getElementById('eq-contenido');
-  if (cont) cont.innerHTML = '<div class="empty" role="status">Cargando equipo…</div>';
+  if (cont && !cont.innerHTML) cont.innerHTML = '<div class="empty" role="status">Cargando equipo…</div>';
+  // Muestra enseguida lo que ya está cargado y después lo actualiza.
+  renderEquipo();
+  if (typeof renderBloqueosClinica === 'function') renderBloqueosClinica();
   await cargarEquipo();
   aplicarPermisosEquipo();
   renderEquipo();
+  if (typeof renderBloqueosClinica === 'function') renderBloqueosClinica();
 }
 
 function textoVence(fechaIso) {
@@ -204,7 +218,7 @@ function renderEquipo() {
   // Invitar
   if (soyAdmin) {
     html += '<div class="sec">Invitar a alguien</div>' +
-      '<p class="fg-help" style="margin:0 0 10px">Generá un código y pasáselo a la persona. Ella entra con su propia cuenta, va a Configuración → Equipo de la clínica y escribe el código. Cada código sirve una sola vez y vence a los 7 días.</p>' +
+      '<p class="fg-help" style="margin:0 0 10px">Generá un código y pasáselo a la persona. Ella entra con su propia cuenta, va a la sección Clínica (en el celular: Mi configuración → Clínica y equipo) y escribe el código. Cada código sirve una sola vez y vence a los 7 días.</p>' +
       '<div class="eq-fila">' +
         '<label class="visually-hidden" for="eq-rol-nuevo">Perfil de la persona invitada</label>' +
         '<select id="eq-rol-nuevo" class="form-input">' +
