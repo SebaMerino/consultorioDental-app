@@ -548,6 +548,7 @@ async function moverTurnoAgenda(id, fecha, hora, destinoProf) {
     mostrarError('No se puede mover un turno a un horario que ya pasó.');
     return false;
   }
+  if (typeof refrescarTurnosDelDia === 'function') await refrescarTurnosDelDia(fecha);
   const candidatos = typeof turnosQueChocanCon === 'function' ? turnosQueChocanCon(turnos, profNuevo) : turnos;
   const ocupado = buscarTurnoEnHorario(candidatos, fecha, hora, id);
   if (ocupado) {

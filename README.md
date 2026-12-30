@@ -38,6 +38,7 @@ Ejecutá una vez, en el SQL Editor del proyecto Supabase y en este orden:
 7. `supabase/migracion_secretaria.sql` (después de la 6): habilita el perfil **secretaria**, que ve la agenda, los datos de contacto y los cobros, pero no la historia clínica, el odontograma, los tratamientos, los archivos ni las observaciones (la base se lo bloquea).
 8. `supabase/migracion_agenda_equipo.sql` (después de la 7): **agenda por odontóloga**. Cada turno indica con qué odontóloga es; cada una tiene su color, sus días y horarios (los carga en su Configuración) y en la vista Día se ve una columna por odontóloga. La administradora carga los días bloqueados de toda la clínica (feriados). Con una sola odontóloga, o sin esta migración, la agenda se ve como antes.
 9. `supabase/migracion_nombre_profesional.sql`: las cuentas nuevas arrancan con "Tu nombre" vacío (antes quedaba un nombre de ejemplo). No cambia cuentas existentes.
+10. `supabase/migracion_tiempo_real.sql`: activa el tiempo real de Supabase para que lo que carga una persona de la clínica les aparezca al instante a las demás. Sin esta migración la app igual se actualiza sola al volver a ella y cada 3 minutos.
 
 Mientras la migración 3 no esté aplicada, la app sigue guardando los tratamientos como antes.
 
@@ -50,6 +51,12 @@ Al cerrar sesión también se eliminan de la memoria de la página los datos cl�
 
 - **Mi configuración** (engranaje de arriba, en todas las pantallas): lo de cada persona. Nombre, matrícula, días y horarios de atención, días bloqueados propios (vacaciones) y modo compacto.
 - **Clínica** (barra lateral en la PC; en el celular, desde Mi configuración → Clínica y equipo): lo de toda la clínica. Nombre, equipo e invitaciones, feriados de la clínica y copia de seguridad. La administradora lo puede cambiar; el resto del equipo lo ve sin poder modificarlo.
+
+## Varias personas a la vez
+
+- La app se actualiza sola cuando otra persona de la clínica da un turno, cobra o carga algo (al instante con `migracion_tiempo_real.sql`; si no, al volver a la app y cada 3 minutos). Nunca actualiza con una ventana abierta o con cambios sin guardar.
+- Al guardar, sólo se mandan los datos que cambiaron y se combinan con los de las demás: si dos personas cargan un pago al mismo paciente quedan los dos, y el odontograma se combina pieza por pieza.
+- Antes de dar o mover un turno se revisan los turnos de ese día en la base, para no superponerlo con uno que otra persona acaba de dar.
 
 ## Historia clínica inalterable
 

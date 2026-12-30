@@ -58,6 +58,8 @@ async function init() {
     const ultimaPestana = localStorage.getItem(clavePestana) || 'agenda';
     goTab(ultimaPestana);
     initPWA();
+    // Trae solo lo que cargan las demás personas de la clínica.
+    if (typeof iniciarSincronizacion === 'function') iniciarSincronizacion();
   }
 
   function initAppInteractions() {

@@ -223,6 +223,7 @@ function marcarTodoGuardado() {
 }
 
 function limpiarDatosEnMemoria() {
+  if (typeof detenerSincronizacion === 'function') detenerSincronizacion();
   config = {
     dra: '',
     dias: [1, 2, 3, 4, 5],
@@ -295,7 +296,10 @@ async function detectarDuracion(filas) {
   return !error;
 }
 
-async function cargarDatosDesdeSupabase() {
+// opciones.silencioso: no muestra error (actualización automática).
+// opciones.puedeAplicar(): si devuelve false después de leer, no se
+// reemplaza nada (por ejemplo, porque justo se tocó algo en pantalla).
+async function cargarDatosDesdeSupabase(opciones = {}) {
   // Equipo de la clínica (migracion_equipo.sql) primero: el perfil
   // decide qué se puede leer. Sin la migración no cambia nada.
   if (typeof cargarEquipo === 'function') {
@@ -319,6 +323,7 @@ async function cargarDatosDesdeSupabase() {
       : supabaseClient.from('historia_clinica').select('*').order('id', { ascending: true })
   ]);
 
+  if (opciones.puedeAplicar && !opciones.puedeAplicar()) return 'abortado';
   if (pacRes.error) console.error('Error cargando pacientes:', pacRes.error.message);
   if (turRes.error) console.error('Error cargando turnos:', turRes.error.message);
   if (cfgRes.error) console.error('Error cargando config:', cfgRes.error.message);
@@ -344,7 +349,7 @@ async function cargarDatosDesdeSupabase() {
   if (typeof aplicarPermisosEquipo === 'function') aplicarPermisosEquipo();
 
   const huboError = pacRes.error || turRes.error || cfgRes.error;
-  if (huboError && typeof mostrarError === 'function') {
+  if (huboError && !opciones.silencioso && typeof mostrarError === 'function') {
     mostrarError('No se pudieron cargar tus datos. Revisá tu conexión y recargá la página.');
   }
   return !huboError;
@@ -371,8 +376,156 @@ async function cargarDatosDesdeSupabase() {
 // último guardado (ver ultimoGuardado / marcarGuardado).
 let saveQueue = Promise.resolve();
 
+// ------------------------------------------
+// Combinar cambios de varias personas
+// ------------------------------------------
+// Cuando dos personas tienen la app abierta, cada una puede tener una
+// copia algo vieja de un paciente. Para no borrar lo que cargó la otra,
+// al guardar se compara: lo que había la última vez (base), lo que hay
+// en pantalla (local) y lo que hay ahora en la base (remoto).
+//   * Listas (pagos, tratamientos): se suman los movimientos nuevos y se
+//     quitan los que se borraron acá; los que agregó otra persona quedan.
+//   * Objetos (odontograma): se combina pieza por pieza.
+//   * Datos simples (teléfono, email...): manda lo cambiado acá.
+
+function claveItem(item) {
+  return JSON.stringify(item);
+}
+
+function combinarListas(base, local, remoto) {
+  const contar = lista => {
+    const m = new Map();
+    (lista || []).forEach(it => { const k = claveItem(it); m.set(k, (m.get(k) || 0) + 1); });
+    return m;
+  };
+  const cBase = contar(base);
+  const cLocal = contar(local);
+  // Nuevos acá: están en local más veces que en base.
+  const nuevos = [];
+  const usadosLocal = new Map();
+  (local || []).forEach(it => {
+    const k = claveItem(it);
+    const usados = (usadosLocal.get(k) || 0) + 1;
+    usadosLocal.set(k, usados);
+    if (usados > (cBase.get(k) || 0)) nuevos.push(it);
+  });
+  // Borrados acá: están en base más veces que en local.
+  const borrar = new Map();
+  cBase.forEach((n, k) => { const d = n - (cLocal.get(k) || 0); if (d > 0) borrar.set(k, d); });
+  const resultado = [];
+  (remoto || []).forEach(it => {
+    const k = claveItem(it);
+    const pendientes = borrar.get(k) || 0;
+    if (pendientes > 0) { borrar.set(k, pendientes - 1); return; }
+    resultado.push(it);
+  });
+  // Los nuevos van primero, como cuando se agregan en pantalla (unshift).
+  return nuevos.concat(resultado);
+}
+
+function combinarObjetos(base, local, remoto) {
+  const res = Object.assign({}, remoto || {});
+  const b = base || {};
+  const l = local || {};
+  new Set([...Object.keys(b), ...Object.keys(l)]).forEach(k => {
+    if (claveItem(b[k]) === claveItem(l[k])) return; // no cambió acá
+    if (l[k] === undefined) delete res[k];
+    else res[k] = l[k];
+  });
+  return res;
+}
+
+function combinarValor(base, local, remoto) {
+  if (claveItem(base) === claveItem(local)) return remoto;
+  if (Array.isArray(local) && Array.isArray(base) && Array.isArray(remoto)) return combinarListas(base, local, remoto);
+  if (local && typeof local === 'object' && !Array.isArray(local) && remoto && typeof remoto === 'object' && !Array.isArray(remoto)) {
+    return combinarObjetos(base, local, remoto);
+  }
+  return local;
+}
+
+// Claves que cambiaron entre la última versión guardada y la actual.
+function clavesCambiadas(base, actual) {
+  return Object.keys(actual).filter(k => k !== 'id' && claveItem(base ? base[k] : undefined) !== claveItem(actual[k]));
+}
+
+// Versión actual de un paciente en la base (null si no se pudo leer).
+async function leerPacienteRemoto(id) {
+  if (esSecretariaActual()) {
+    const { data, error } = await supabaseClient.rpc('pacientes_recepcion');
+    if (error || !data) return null;
+    const p = data.find(x => Number(x.id) === Number(id));
+    return p ? mapPacienteRecepcion(mapPacienteDesdeDB(p)) : null;
+  }
+  const { data, error } = await supabaseClient.from('pacientes').select('*').eq('id', id).maybeSingle();
+  if (error || !data) return null;
+  return data;
+}
+
+// Guarda un paciente cambiado sin pisar lo que cargó otra persona.
+// Devuelve { error } como las llamadas de Supabase.
+async function guardarPacienteCombinado(p, firmaAnterior) {
+  const actual = mapPacienteHaciaDB(p, true);
+  const base = firmaAnterior ? JSON.parse(firmaAnterior) : null;
+  const cambiadas = base ? clavesCambiadas(base, actual) : Object.keys(actual).filter(k => k !== 'id');
+  if (!cambiadas.length) return { error: null, firma: JSON.stringify(actual) };
+
+  const remoto = base ? await leerPacienteRemoto(p.id) : null;
+  const final = {};
+  if (esSecretariaActual()) {
+    // La función de mostrador guarda todos sus campos juntos: los que no
+    // cambió acá se toman de la base para no pisar los de otra persona.
+    Object.keys(actual).filter(k => k !== 'id').forEach(k => {
+      final[k] = !remoto ? actual[k] :
+        cambiadas.includes(k) ? combinarValor(base[k], actual[k], remoto[k]) : remoto[k];
+    });
+  } else {
+    // Sólo se mandan las columnas que cambiaron acá.
+    cambiadas.forEach(k => {
+      final[k] = remoto && k in remoto ? combinarValor(base[k], actual[k], remoto[k]) : actual[k];
+    });
+  }
+
+  const resp = esSecretariaActual()
+    ? await supabaseClient.rpc('guardar_paciente_recepcion', { p_id: p.id, p_datos: final })
+    : await supabaseClient.from('pacientes').update(final).eq('id', p.id);
+  if (resp.error) return { error: resp.error };
+
+  // Lo combinado (por ejemplo, un pago que cargó otra persona) pasa a la pantalla.
+  if (remoto) {
+    const combinado = Object.assign({}, esSecretariaActual() ? remoto : mapPacienteHaciaDB(p, true), remoto, final);
+    const desdeDB = mapPacienteDesdeDB(Object.assign({ id: p.id }, combinado));
+    ['nombre', 'dni', 'tel', 'email', 'nac', 'obraSocial', 'ausencias', 'pagos', 'aceptaPromos'].forEach(k => { p[k] = desdeDB[k]; });
+    if (!esSecretariaActual()) {
+      p.obs = desdeDB.obs;
+      p.odontograma = desdeDB.odontograma;
+      // Tratamientos viejos combinados; los de la historia clínica (hcId) se vuelven a sumar.
+      const deHC = (p.tratamientos || []).filter(t => t.hcId);
+      p.tratamientos = typeof aplicarHistoriaClinica === 'function' ? (desdeDB.tratamientos || []) : deHC.concat(desdeDB.tratamientos || []);
+      if (typeof aplicarHistoriaClinica === 'function') aplicarHistoriaClinica(p);
+    }
+  }
+  return { error: null, firma: JSON.stringify(mapPacienteHaciaDB(p, true)) };
+}
+
+// true mientras hay un guardado en curso (la actualización automática espera).
+let guardadoEnCurso = 0;
+
+// ¿Hay algo en pantalla que todavía no se guardó?
+function hayCambiosSinGuardar() {
+  if (pacientes.some(p => ultimoGuardado.pacientes.get(p.id) !== JSON.stringify(mapPacienteHaciaDB(p, true)))) return true;
+  if (turnos.some(t => ultimoGuardado.turnos.get(t.id) !== JSON.stringify(mapTurnoHaciaDB(t, true)))) return true;
+  return ultimoGuardado.config !== JSON.stringify(mapConfigHaciaDB(config));
+}
+
 function save() {
-  const operacion = saveQueue.then(() => guardarEstadoActual(), () => guardarEstadoActual());
+  const correr = async () => {
+    // Si justo se está trayendo lo nuevo de la base, espera a que termine.
+    if (typeof syncPromesa !== 'undefined' && syncPromesa) await syncPromesa;
+    guardadoEnCurso++;
+    try { return await guardarEstadoActual(); } finally { guardadoEnCurso--; }
+  };
+  const operacion = saveQueue.then(correr, correr);
   saveQueue = operacion.catch(() => undefined);
   return operacion;
 }
@@ -384,27 +537,34 @@ async function guardarEstadoActual() {
     return false;
   }
 
-  // Sólo se envían las filas que cambiaron desde el último guardado:
-  // así dos dispositivos no se pisan los datos de pacientes distintos.
+  // Sólo se envían las filas que cambiaron desde el último guardado, y
+  // de cada una sólo las columnas que cambiaron: así dos personas que
+  // trabajan a la vez no se pisan los datos (ver guardarPacienteCombinado).
   const tareas = [];
   const alConfirmar = [];
 
   pacientes.forEach((p) => {
-    const completa = mapPacienteHaciaDB(p, true);
-    const firma = JSON.stringify(completa);
-    if (ultimoGuardado.pacientes.get(p.id) === firma) return;
-    const { id, ...fila } = completa;
-    tareas.push(esSecretariaActual()
-      ? supabaseClient.rpc('guardar_paciente_recepcion', { p_id: id, p_datos: fila })
-      : supabaseClient.from('pacientes').update(fila).eq('id', id));
-    alConfirmar.push(() => ultimoGuardado.pacientes.set(id, firma));
+    const firmaAnterior = ultimoGuardado.pacientes.get(p.id);
+    if (firmaAnterior === JSON.stringify(mapPacienteHaciaDB(p, true))) return;
+    const id = p.id;
+    const tarea = guardarPacienteCombinado(p, firmaAnterior);
+    tareas.push(tarea);
+    alConfirmar.push(r => ultimoGuardado.pacientes.set(id, r.firma));
   });
 
   turnos.forEach((t) => {
     const completa = mapTurnoHaciaDB(t, true);
     const firma = JSON.stringify(completa);
-    if (ultimoGuardado.turnos.get(t.id) === firma) return;
-    const { id, ...fila } = completa;
+    const firmaAnterior = ultimoGuardado.turnos.get(t.id);
+    if (firmaAnterior === firma) return;
+    const { id, ...todo } = completa;
+    const base = firmaAnterior ? JSON.parse(firmaAnterior) : null;
+    const fila = {};
+    (base ? clavesCambiadas(base, completa) : Object.keys(todo)).forEach(k => { fila[k] = todo[k]; });
+    if (!Object.keys(fila).length) {
+      ultimoGuardado.turnos.set(id, firma);
+      return;
+    }
     tareas.push(supabaseClient.from('turnos').update(fila).eq('id', id));
     alConfirmar.push(() => ultimoGuardado.turnos.set(id, firma));
   });
@@ -419,7 +579,7 @@ async function guardarEstadoActual() {
   if (!tareas.length) return true;
 
   const resultados = await Promise.all(tareas);
-  resultados.forEach((r, i) => { if (!r.error) alConfirmar[i](); });
+  resultados.forEach((r, i) => { if (!r.error) alConfirmar[i](r); });
   const conError = resultados.find((r) => r.error);
 
   if (conError) {
