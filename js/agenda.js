@@ -96,6 +96,9 @@ function cardTurno(t, esHoy) {
 function renderAgenda() {
     const proxFin = new Date(hoy);
     proxFin.setDate(proxFin.getDate() + 7);
+    // Filtro por odontóloga (agendaEquipo.js); sin varias, pasa todo.
+    if (typeof renderFiltroProfesional === 'function') renderFiltroProfesional();
+    const deLaProfesional = t => typeof pasaFiltroProfesional !== 'function' || pasaFiltroProfesional(t);
 
     const desdeSemana = fechaStr(proxFin);
     const estado = document.getElementById('agenda-estado')?.value || 'todos';
@@ -109,13 +112,13 @@ function renderAgenda() {
         (estado === 'pendiente' && t.estado === 'activo' && !t.confirmado) ||
         t.estado === estado;
       const texto = [paciente?.nombre, paciente?.tel, t.motivo, t.fecha].join(' ').toLocaleLowerCase('es');
-      return coincideEstado && (!busqueda || texto.includes(busqueda));
+      return coincideEstado && deLaProfesional(t) && (!busqueda || texto.includes(busqueda));
     });
     const ordenar = (a, b) => a.fecha.localeCompare(b.fecha) || a.hora.localeCompare(b.hora);
     const th = filtrados.filter(t => t.fecha === hoyStr).sort(ordenar);
     const tp = filtrados.filter(t => t.fecha > hoyStr).sort(ordenar);
-    const turnosHoy = turnos.filter(t => t.fecha === hoyStr && t.estado === 'activo');
-    const turnosSemana = turnos.filter(t => t.fecha >= hoyStr && parseDate(t.fecha) <= proxFin && t.estado === 'activo');
+    const turnosHoy = turnos.filter(t => t.fecha === hoyStr && t.estado === 'activo' && deLaProfesional(t));
+    const turnosSemana = turnos.filter(t => t.fecha >= hoyStr && parseDate(t.fecha) <= proxFin && t.estado === 'activo' && deLaProfesional(t));
 
     document.getElementById('s-hoy').textContent = turnosHoy.length;
     document.getElementById('s-sem').textContent = turnosSemana.length;
@@ -166,7 +169,7 @@ function cardTurno(t, esHoy) {
         '<div class="turno-time"><span class="turno-hora">' + escapeHtml(t.hora) + '<small>hs</small></span>' + fechaLine + '</div>' +
         '<div class="turno-body">' +
           '<div class="turno-head"><div class="turno-paciente">' + escapeHtml(nombre) + '</div><div class="turno-badges">' + recTag + badge + '</div></div>' +
-          '<div class="turno-motivo">' + icon('stethoscope') + escapeHtml(t.motivo || 'Sin motivo') + '</div>' +
+          '<div class="turno-motivo">' + icon('stethoscope') + escapeHtml(t.motivo || 'Sin motivo') + (typeof chipProfesional === 'function' ? chipProfesional(t) : '') + '</div>' +
         '</div>' +
       '</div>' +
       (!finalizado ?

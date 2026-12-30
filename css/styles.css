@@ -5536,3 +5536,80 @@ body.compacto .agenda-filters { margin-bottom: 12px; }
 
 /* Perfil secretaria: sin partes clínicas ni ingresos (la base también lo bloquea) */
 .rol-secretaria .oculto-secretaria { display: none !important; }
+
+/* ==========================================
+   Agenda por odontóloga (equipo, etapa 3)
+   ========================================== */
+.prof-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--prof, #64748b) 12%, transparent);
+  color: var(--text-primary);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.prof-chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--prof, #64748b);
+}
+
+.prof-chip--sin {
+  background: var(--bg-sunken);
+  color: var(--text-secondary);
+}
+
+/* Franja del color de la odontóloga en el borde derecho del turno */
+.ag-turno.has-prof::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--prof);
+}
+
+.ag-turno.has-prof { padding-right: 9px; }
+
+.ag-ley--prof::before { background: var(--prof); border-radius: 50%; }
+
+.ag-col-head--prof {
+  padding: 0 6px;
+  border-top: 3px solid var(--prof, var(--border-subtle));
+}
+
+.ag-prof-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--prof);
+}
+
+.ag-prof-nombre {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ag-col-head--prof .ag-prof-nombre::first-letter { text-transform: none; }
+
+.ag-grid--prof .ag-col { min-width: 140px; }
+
+.todo-chip[style*="--prof"] { border-left: 4px solid var(--prof); }
+
+.cfg-ayuda {
+  margin: -4px 0 8px;
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+}

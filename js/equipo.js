@@ -32,6 +32,7 @@ function limpiarEquipoEnMemoria() {
   consultorioActual = null;
   invitacionesEquipo = [];
   secretariaDisponible = false;
+  if (typeof limpiarAgendaEquipo === 'function') limpiarAgendaEquipo();
 }
 
 // true si la persona conectada tiene perfil secretaria.
@@ -76,6 +77,10 @@ async function cargarEquipo() {
 
   const version = await supabaseClient.rpc('version_equipo');
   secretariaDisponible = !version.error && Number(version.data) >= 2;
+  // Etapa 3 (migracion_agenda_equipo.sql): agenda por odontóloga.
+  if (!version.error && Number(version.data) >= 3 && typeof cargarAgendaEquipo === 'function') {
+    await cargarAgendaEquipo();
+  }
 
   if (miMembresia.rol === 'admin') {
     const inv = await supabaseClient.from('invitaciones').select('*').order('created_at', { ascending: true });

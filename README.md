@@ -36,6 +36,7 @@ Ejecutá una vez, en el SQL Editor del proyecto Supabase y en este orden:
 5. `supabase/migracion_duracion_turnos.sql`: agrega la duración de cada turno (los existentes quedan en 30 minutos).
 6. `supabase/migracion_equipo.sql`: equipo de la clínica (varias personas por consultorio, con perfil de administradora u odontóloga). Cada cuenta existente pasa a ser una clínica con una sola administradora. Sin esta migración la app funciona como antes.
 7. `supabase/migracion_secretaria.sql` (después de la 6): habilita el perfil **secretaria**, que ve la agenda, los datos de contacto y los cobros, pero no la historia clínica, el odontograma, los tratamientos, los archivos ni las observaciones (la base se lo bloquea).
+8. `supabase/migracion_agenda_equipo.sql` (después de la 7): **agenda por odontóloga**. Cada turno indica con qué odontóloga es; cada una tiene su color, sus días y horarios (los carga en su Configuración) y en la vista Día se ve una columna por odontóloga. La administradora carga los días bloqueados de toda la clínica (feriados). Con una sola odontóloga, o sin esta migración, la agenda se ve como antes.
 
 Mientras la migración 3 no esté aplicada, la app sigue guardando los tratamientos como antes.
 

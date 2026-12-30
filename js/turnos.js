@@ -58,6 +58,7 @@ function actualizarSelectPac() {
     document.getElementById('f-recurrente').value = '';
     document.getElementById('f-duracion').value = '30';
     document.getElementById('fg-duracion').hidden = !duracionDisponible;
+    if (typeof prepararProfesionalTurno === 'function') prepararProfesionalTurno(profesionalPorDefecto());
     document.getElementById('tn-nombre').value = '';
     document.getElementById('tn-dni').value = '';
     document.getElementById('tn-tel').value = '';
@@ -90,6 +91,7 @@ function actualizarSelectPac() {
     document.getElementById('f-recurrente').value = t.recurrente || '';
     asignarDuracionForm(duracionTurno(t));
     document.getElementById('fg-duracion').hidden = !duracionDisponible;
+    if (typeof prepararProfesionalTurno === 'function') prepararProfesionalTurno(t.profesionalId);
     document.getElementById('turno-pac-nuevo').style.display = 'none';
     document.getElementById('turno-pac-existente').style.display = 'block';
     document.getElementById('btn-guardar-turno').textContent = 'Guardar cambios';
@@ -113,6 +115,10 @@ function actualizarSelectPac() {
     const recurrente = document.getElementById('f-recurrente').value;
     const duracion = parseInt(document.getElementById('f-duracion').value, 10) || 30;
     const modoEdicion = !!turnoEditId;
+    // undefined = la clínica no usa agenda por odontóloga (no se toca el dato).
+    const profesionalId = typeof profesionalElegidoTurno === 'function' ? profesionalElegidoTurno() : undefined;
+    const turnosQueChocan = typeof turnosQueChocanCon === 'function' ? turnosQueChocanCon(turnos, profesionalId) : turnos;
+    const laborable = typeof esLaborablePara === 'function' ? esLaborablePara(fecha, profesionalId) : esHabilidado(fecha);
     
     if (!pv) {
       mostrarError('Seleccioná un paciente o creá uno nuevo para seguir.');
@@ -138,19 +144,19 @@ function actualizarSelectPac() {
       return;
     }
 
-    const turnoEnHorario = buscarTurnoEnHorario(turnos, fecha, hora, turnoEditId);
+    const turnoEnHorario = buscarTurnoEnHorario(turnosQueChocan, fecha, hora, turnoEditId);
     if (turnoEnHorario) {
       const pacienteEnHorario = pacientes.find(p => p.id === turnoEnHorario.pacId);
       mostrarError('Ese horario ya está ocupado' + (pacienteEnHorario ? ' por ' + pacienteEnHorario.nombre : '') + '. Elegí otro horario.');
       return;
     }
 
-    const superpuesto = buscarTurnoSuperpuesto(turnos, fecha, hora, duracion, turnoEditId);
+    const superpuesto = buscarTurnoSuperpuesto(turnosQueChocan, fecha, hora, duracion, turnoEditId);
     if (superpuesto && !confirm('Este turno se superpone con el de ' + textoSuperposicion(superpuesto) + '. ¿Agendarlo igual?')) {
       return;
     }
 
-    if (!esHabilidado(fecha) && !confirm('Este día no es laborable o está bloqueado. ¿Agendarlo igual?')) {
+    if (!laborable && !confirm((profesionalId ? nombreProfesional(profesionalId) + ' no atiende ese día o lo tiene bloqueado' : 'Este día no es laborable o está bloqueado') + '. ¿Agendarlo igual?')) {
       return;
     }
 
@@ -250,6 +256,7 @@ function actualizarSelectPac() {
         turnoActual.motivo = motivo;
         turnoActual.recurrente = recurrente || null;
         turnoActual.duracion = duracion;
+        if (profesionalId !== undefined) turnoActual.profesionalId = profesionalId;
         if (!await save()) return;
         mostrarMensaje(`Turno actualizado para ${nombrePaciente}.`, 'success');
       } else {
@@ -262,7 +269,8 @@ function actualizarSelectPac() {
           confirmado: false,
           estado: 'activo',
           recurrente: recurrente || null,
-          duracion
+          duracion,
+          profesionalId: profesionalId || null
         });
 
         if (recurrente) {
@@ -284,6 +292,7 @@ function actualizarSelectPac() {
             estado: 'activo',
             recurrente,
             duracion,
+            profesionalId: profesionalId || null,
             esSugerido: true
           });
         }

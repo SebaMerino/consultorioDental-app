@@ -88,8 +88,50 @@ function agDiasVisibles() {
   }
   // Se muestran los días laborables y cualquier otro que tenga turnos.
   const conTurnos = new Set(turnos.map(t => t.fecha));
-  const visibles = dias.filter(d => config.dias.includes(d.getDay()) || conTurnos.has(fechaStr(d)));
+  const diasAtencion = agDiasAtencion();
+  const visibles = dias.filter(d => diasAtencion.includes(d.getDay()) || conTurnos.has(fechaStr(d)));
   return visibles.length ? visibles : dias.slice(0, 5);
+}
+
+// ------------------------------------------
+// Agenda por odontóloga (agendaEquipo.js). Con una sola odontóloga o
+// sin la migración, estas funciones devuelven lo de siempre.
+// ------------------------------------------
+
+function agPorProfesional() {
+  return typeof hayVariasProfesionales === 'function' && hayVariasProfesionales();
+}
+
+// Profesionales que se muestran según el filtro de la agenda.
+function agProfesionalesVisibles() {
+  if (!agPorProfesional()) return [];
+  const filtro = filtroProfesionalAgenda();
+  if (filtro === 'sin') return [];
+  const activas = profesionalesActivos();
+  return filtro === 'todas' ? activas : activas.filter(p => p.user_id === filtro);
+}
+
+function agDiasAtencion() {
+  const profs = agProfesionalesVisibles();
+  if (!profs.length) return config.dias;
+  return [...new Set(profs.flatMap(p => p.dias))];
+}
+
+// Horario a mostrar: el más amplio de las odontólogas visibles.
+function agRangoAtencion() {
+  const profs = agProfesionalesVisibles();
+  if (!profs.length) return { desde: agMin(config.desde || '09:00'), hasta: agMin(config.hasta || '18:00') };
+  return {
+    desde: Math.min(...profs.map(p => agMin(p.desde))),
+    hasta: Math.max(...profs.map(p => agMin(p.hasta)))
+  };
+}
+
+function agLaborable(ds, profesionalId) {
+  if (profesionalId && typeof esLaborablePara === 'function') return esLaborablePara(ds, profesionalId);
+  const profs = agProfesionalesVisibles();
+  if (!profs.length) return esHabilidado(ds);
+  return profs.some(p => esLaborablePara(ds, p.user_id));
 }
 
 // Turnos que pasan los filtros de la agenda (búsqueda y estado).
@@ -104,7 +146,8 @@ function agTurnosFiltrados() {
       (estado === 'pendiente' && t.estado === 'activo' && !t.confirmado) ||
       t.estado === estado;
     const texto = [paciente?.nombre, paciente?.tel, t.motivo, t.fecha].join(' ').toLocaleLowerCase('es');
-    return coincideEstado && (!busqueda || texto.includes(busqueda));
+    const coincideProfesional = typeof pasaFiltroProfesional !== 'function' || pasaFiltroProfesional(t);
+    return coincideEstado && coincideProfesional && (!busqueda || texto.includes(busqueda));
   });
 }
 
@@ -202,8 +245,9 @@ function renderAgendaGrilla() {
   const enVista = filtrados.filter(t => fechasVisibles.has(t.fecha));
 
   // Rango horario: el del consultorio, ampliado si hay turnos fuera de él.
-  let desde = Math.floor(agMin(config.desde || '09:00') / 60) * 60;
-  let hasta = Math.ceil(agMin(config.hasta || '18:00') / 60) * 60;
+  const rango = agRangoAtencion();
+  let desde = Math.floor(rango.desde / 60) * 60;
+  let hasta = Math.ceil(rango.hasta / 60) * 60;
   enVista.forEach(t => {
     desde = Math.min(desde, Math.floor(agMin(t.hora) / 60) * 60);
     hasta = Math.max(hasta, Math.ceil((agMin(t.hora) + duracionTurno(t)) / 60) * 60);
@@ -222,11 +266,31 @@ function renderAgendaGrilla() {
     horas.push('<div class="ag-hora" style="top:' + ((m - desde) / AG_PASO) * AG_FILA_PX + 'px">' + agHora(m) + '</div>');
   }
 
-  const columnas = dias.map(d => {
+  const porProfesional = vista === 'dia' && agPorProfesional() && filtroProfesionalAgenda() === 'todas';
+  const colorBloque = t => (agPorProfesional() && t.profesionalId ? ' has-prof" style="--prof:' + colorProfesional(t.profesionalId) + ';' : '" style="');
+  const nombreBloque = t => (agPorProfesional() && t.profesionalId ? ', con ' + nombreProfesional(t.profesionalId) : '');
+
+  // Cada columna: un día (semana) o, en la vista Día con varias
+  // odontólogas, una odontóloga (más "Sin asignar" si hace falta).
+  const columnasDef = [];
+  dias.forEach(d => {
     const ds = fechaStr(d);
-    const laborable = esHabilidado(ds);
-    const pasado = ds < hoyS;
     const delDia = enVista.filter(t => t.fecha === ds);
+    if (!porProfesional) {
+      columnasDef.push({ d, ds, delDia, prof: null });
+      return;
+    }
+    profesionalesActivos().forEach(p => {
+      columnasDef.push({ d, ds, delDia: delDia.filter(t => t.profesionalId === p.user_id), prof: p });
+    });
+    const otros = delDia.filter(t => !t.profesionalId || !profesionalesActivos().some(p => p.user_id === t.profesionalId));
+    if (otros.length) columnasDef.push({ d, ds, delDia: otros, prof: 'sin' });
+  });
+
+  const columnas = columnasDef.map(({ d, ds, delDia, prof }) => {
+    const profId = prof && prof !== 'sin' ? prof.user_id : null;
+    const laborable = prof === 'sin' ? esHabilidado(ds) : agLaborable(ds, profId || (filtroProfesionalAgenda() !== 'todas' && filtroProfesionalAgenda() !== 'sin' ? filtroProfesionalAgenda() : null));
+    const pasado = ds < hoyS;
     const carriles = agCarriles(delDia);
     const bloques = delDia.map(t => {
       const pac = pacientes.find(p => p.id === t.pacId);
@@ -237,18 +301,25 @@ function renderAgendaGrilla() {
       const c = carriles.get(t.id);
       const ancho = 100 / c.total;
       const movible = t.estado === 'activo' && t.fecha >= hoyS;
-      return '<button type="button" class="ag-turno ' + agEstadoClase(t) + (movible ? ' is-movible' : '') + (dur < 30 ? ' is-corto' : '') + '" data-id="' + t.id + '"' +
-        ' style="top:' + top + 'px;height:' + h + 'px;left:calc(' + (c.carril * ancho) + '% + 2px);width:calc(' + ancho + '% - 4px)"' +
-        ' aria-label="' + escapeHtml(t.hora + ' a ' + agHora(agMin(t.hora) + dur) + ' ' + nombre + ', ' + (t.motivo || 'sin motivo') + ', ' + agEstadoTexto(t)) + '">' +
+      return '<button type="button" class="ag-turno ' + agEstadoClase(t) + (movible ? ' is-movible' : '') + (dur < 30 ? ' is-corto' : '') + colorBloque(t) +
+        'top:' + top + 'px;height:' + h + 'px;left:calc(' + (c.carril * ancho) + '% + 2px);width:calc(' + ancho + '% - 4px)" data-id="' + t.id + '"' +
+        ' aria-label="' + escapeHtml(t.hora + ' a ' + agHora(agMin(t.hora) + dur) + ' ' + nombre + nombreBloque(t) + ', ' + (t.motivo || 'sin motivo') + ', ' + agEstadoTexto(t)) + '">' +
         '<span class="ag-turno-hora num">' + escapeHtml(t.hora) + '</span>' +
         '<span class="ag-turno-nombre">' + escapeHtml(nombre) + '</span>' +
         '<span class="ag-turno-motivo">' + escapeHtml(t.motivo || '') + '</span>' +
         '</button>';
     }).join('');
-    const cab = vista === 'dia' ? '' :
-      '<div class="ag-col-head' + (ds === hoyS ? ' is-hoy' : '') + '"><span>' +
-      d.toLocaleDateString('es-AR', { weekday: 'short' }).replace('.', '') + '</span><strong class="num">' + d.getDate() + '</strong></div>';
-    return '<div class="ag-col' + (laborable ? '' : ' is-libre') + (pasado ? ' is-pasado' : '') + (ds === hoyS ? ' is-hoy' : '') + '" data-fecha="' + ds + '">' +
+    let cab = '';
+    if (porProfesional) {
+      cab = prof === 'sin' ?
+        '<div class="ag-col-head ag-col-head--prof"><span class="ag-prof-nombre">Sin asignar</span></div>' :
+        '<div class="ag-col-head ag-col-head--prof" style="--prof:' + colorProfesional(prof.user_id) + '"><i class="ag-prof-dot" aria-hidden="true"></i><span class="ag-prof-nombre">' + escapeHtml(prof.nombre) + '</span></div>';
+    } else if (vista !== 'dia') {
+      cab = '<div class="ag-col-head' + (ds === hoyS ? ' is-hoy' : '') + '"><span>' +
+        d.toLocaleDateString('es-AR', { weekday: 'short' }).replace('.', '') + '</span><strong class="num">' + d.getDate() + '</strong></div>';
+    }
+    return '<div class="ag-col' + (laborable ? '' : ' is-libre') + (pasado ? ' is-pasado' : '') + (ds === hoyS ? ' is-hoy' : '') + '" data-fecha="' + ds + '"' +
+      (prof ? ' data-prof="' + escapeHtml(profId || 'sin') + '"' : '') + '>' +
       cab +
       '<div class="ag-col-body" style="height:' + alto + 'px" data-desde="' + desde + '">' + bloques + '</div>' +
       '</div>';
@@ -267,10 +338,11 @@ function renderAgendaGrilla() {
     '<div class="ag-leyenda" aria-hidden="true">' +
       '<span class="ag-ley is-activo">Sin confirmar</span><span class="ag-ley is-pendiente">Confirmar (2 días)</span>' +
       '<span class="ag-ley is-confirmado">Confirmado</span><span class="ag-ley is-cancelado">Cancelado / ausente</span>' +
+      (agPorProfesional() && !porProfesional ? agProfesionalesVisibles().map(p => '<span class="ag-ley ag-ley--prof" style="--prof:' + colorProfesional(p.user_id) + '">' + escapeHtml(p.nombre) + '</span>').join('') : '') +
     '</div>' +
     '<div class="ag-scroll">' +
-      '<div class="ag-grid ag-grid--' + vista + '" style="--ag-fila:' + AG_FILA_PX + 'px">' +
-        '<div class="ag-horas">' + (vista === 'dia' ? '' : '<div class="ag-col-head ag-col-head--vacio"></div>') +
+      '<div class="ag-grid ag-grid--' + vista + (porProfesional ? ' ag-grid--prof' : '') + '" style="--ag-fila:' + AG_FILA_PX + 'px">' +
+        '<div class="ag-horas">' + (vista === 'dia' && !porProfesional ? '' : '<div class="ag-col-head ag-col-head--vacio"></div>') +
           '<div class="ag-horas-body" style="height:' + alto + 'px">' + horas.join('') + '</div></div>' +
         '<div class="ag-cols">' + columnas + '</div>' +
       '</div>' +
@@ -342,10 +414,11 @@ function onClickHuecoAgenda(e) {
   const fecha = body.parentElement.dataset.fecha;
   // Los turnos se dan cada 30 minutos: el clic se ajusta a la media hora.
   const min = Math.floor(agMinutoEnColumna(body, e.clientY) / 30) * 30;
-  nuevoTurnoEn(fecha, agHora(min));
+  const prof = body.parentElement.dataset.prof;
+  nuevoTurnoEn(fecha, agHora(min), prof && prof !== 'sin' ? prof : null);
 }
 
-function nuevoTurnoEn(fecha, hora) {
+function nuevoTurnoEn(fecha, hora, profesionalId) {
   const ahora = new Date();
   const hoyS = agHoyStr();
   if (fecha < hoyS || (fecha === hoyS && agMin(hora) < ahora.getHours() * 60 + ahora.getMinutes())) {
@@ -356,6 +429,7 @@ function nuevoTurnoEn(fecha, hora) {
   abrirModal('turno');
   document.getElementById('f-fecha').value = fecha;
   document.getElementById('f-hora').value = hora;
+  if (profesionalId && typeof prepararProfesionalTurno === 'function') prepararProfesionalTurno(profesionalId);
 }
 
 function onClickTurnoAgenda(e) {
@@ -427,7 +501,7 @@ function onPointerMoveTurno(e) {
   if (!body) return;
   const min = agMinutoEnColumna(body, e.clientY - a.offsetY + AG_FILA_PX / 2);
   const fecha = body.parentElement.dataset.fecha;
-  a.destino = { fecha, hora: agHora(min) };
+  a.destino = { fecha, hora: agHora(min), prof: body.parentElement.dataset.prof };
   const desde = Number(body.dataset.desde);
   a.fantasma.style.top = ((min - desde) / AG_PASO) * AG_FILA_PX + 'px';
   a.fantasma.style.left = '2px';
@@ -459,36 +533,42 @@ async function onPointerUpTurno() {
   }
   // El clic que sigue al soltar no debe abrir el turno.
   setTimeout(() => { agArrastre = null; }, 0);
-  await moverTurnoAgenda(a.id, a.destino.fecha, a.destino.hora);
+  await moverTurnoAgenda(a.id, a.destino.fecha, a.destino.hora, a.destino.prof);
 }
 
-async function moverTurnoAgenda(id, fecha, hora) {
+async function moverTurnoAgenda(id, fecha, hora, destinoProf) {
   const t = turnos.find(x => x.id === id);
-  if (!t || (t.fecha === fecha && t.hora === hora)) return false;
+  // Columna de otra odontóloga (vista Día): el turno pasa a ser con ella.
+  const profNuevo = destinoProf && destinoProf !== 'sin' ? destinoProf : t && t.profesionalId;
+  const cambiaProf = !!t && (profNuevo || null) !== (t.profesionalId || null);
+  if (!t || (t.fecha === fecha && t.hora === hora && !cambiaProf)) return false;
   const ahora = new Date();
   const hoyS = agHoyStr();
   if (fecha < hoyS || (fecha === hoyS && agMin(hora) < ahora.getHours() * 60 + ahora.getMinutes())) {
     mostrarError('No se puede mover un turno a un horario que ya pasó.');
     return false;
   }
-  const ocupado = buscarTurnoEnHorario(turnos, fecha, hora, id);
+  const candidatos = typeof turnosQueChocanCon === 'function' ? turnosQueChocanCon(turnos, profNuevo) : turnos;
+  const ocupado = buscarTurnoEnHorario(candidatos, fecha, hora, id);
   if (ocupado) {
     const pac = pacientes.find(p => p.id === ocupado.pacId);
     mostrarError('Ese horario ya está ocupado' + (pac ? ' por ' + pac.nombre : '') + '.');
     return false;
   }
-  const superpuesto = buscarTurnoSuperpuesto(turnos, fecha, hora, duracionTurno(t), id);
+  const superpuesto = buscarTurnoSuperpuesto(candidatos, fecha, hora, duracionTurno(t), id);
   if (superpuesto && !confirm('En ese horario se superpone con el turno de ' + textoSuperposicion(superpuesto) + '. ¿Moverlo igual?')) return false;
-  if (!esHabilidado(fecha) && !confirm('Ese día no es laborable o está bloqueado. ¿Mover el turno igual?')) return false;
+  if (!agLaborable(fecha, profNuevo) && !confirm((profNuevo && agPorProfesional() ? nombreProfesional(profNuevo) + ' no atiende ese día o lo tiene bloqueado' : 'Ese día no es laborable o está bloqueado') + '. ¿Mover el turno igual?')) return false;
 
   const pac = pacientes.find(p => p.id === t.pacId);
   const fechaLinda = parseDate(fecha).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
-  if (!confirm('¿Mover el turno de ' + (pac ? pac.nombre : 'este paciente') + ' al ' + fechaLinda + ' a las ' + hora + ' hs?' +
+  if (!confirm('¿Mover el turno de ' + (pac ? pac.nombre : 'este paciente') + ' al ' + fechaLinda + ' a las ' + hora + ' hs' +
+    (cambiaProf ? ', con ' + nombreProfesional(profNuevo) : '') + '?' +
     (t.confirmado ? '\n\nEl turno estaba confirmado: queda como "sin confirmar" para que le avises el cambio.' : ''))) return false;
 
-  const antes = { fecha: t.fecha, hora: t.hora, confirmado: t.confirmado };
+  const antes = { fecha: t.fecha, hora: t.hora, confirmado: t.confirmado, profesionalId: t.profesionalId };
   t.fecha = fecha;
   t.hora = hora;
+  if (cambiaProf) t.profesionalId = profNuevo;
   t.confirmado = false;
   if (!await save()) {
     Object.assign(t, antes);
@@ -504,7 +584,38 @@ async function moverTurnoAgenda(id, fecha, hora) {
 // Panel "Para hacer" (huecos, sin confirmar mañana, recall)
 // ------------------------------------------
 
+function huecosLibresDe(p, dias, maximo) {
+  const ahora = new Date();
+  const minAhora = ahora.getHours() * 60 + ahora.getMinutes();
+  const hoyS = agHoyStr();
+  const desde = agMin(p.desde);
+  const hasta = agMin(p.hasta);
+  const res = [];
+  for (let i = 0; i < dias && res.length < maximo; i++) {
+    const d = agInicioDia(new Date());
+    d.setDate(d.getDate() + i);
+    const ds = fechaStr(d);
+    if (!esLaborablePara(ds, p.user_id)) continue;
+    for (let m = Math.ceil(desde / 30) * 30; m + AG_DURACION <= hasta; m += 30) {
+      if (ds === hoyS && m <= minAhora) continue;
+      const ocupado = turnos.some(t => t.fecha === ds && t.estado === 'activo' &&
+        (!t.profesionalId || t.profesionalId === p.user_id) &&
+        agMin(t.hora) < m + AG_DURACION && agMin(t.hora) + duracionTurno(t) > m);
+      if (!ocupado) res.push({ fecha: ds, hora: agHora(m), prof: p.user_id });
+      if (res.length >= maximo) break;
+    }
+  }
+  return res;
+}
+
 function huecosLibres(dias = 7, maximo = 200) {
+  const profs = agProfesionalesVisibles();
+  if (profs.length) {
+    // Con varias odontólogas: los huecos de cada una, en orden de fecha y hora.
+    return profs.flatMap(p => huecosLibresDe(p, dias, maximo))
+      .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.hora.localeCompare(b.hora))
+      .slice(0, maximo);
+  }
   const ahora = new Date();
   const minAhora = ahora.getHours() * 60 + ahora.getMinutes();
   const hoyS = agHoyStr();
@@ -582,8 +693,10 @@ function renderParaHacer() {
   const recall = pacientesParaRecall();
 
   const chipsHuecos = huecos.slice(0, 4).map(h =>
-    '<button type="button" class="todo-chip" onclick="nuevoTurnoEn(\'' + h.fecha + '\', \'' + h.hora + '\')">' +
+    '<button type="button" class="todo-chip"' + (h.prof ? ' style="--prof:' + colorProfesional(h.prof) + '"' : '') +
+    ' onclick="nuevoTurnoEn(\'' + h.fecha + '\', \'' + h.hora + '\'' + (h.prof ? ', \'' + h.prof + '\'' : '') + ')">' +
     escapeHtml(parseDate(h.fecha).toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric' }).replace('.', '')) + ' · ' + h.hora +
+    (h.prof && agProfesionalesVisibles().length > 1 ? ' · ' + escapeHtml(primerNombreAg(nombreProfesional(h.prof))) : '') +
     '</button>').join('');
 
   const filasManana = manana.slice(0, 3).map(t => {
