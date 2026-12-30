@@ -255,7 +255,7 @@
       <div class="stat-top"><span class="stat-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M8.5 15l2.5 2.5 4.5-4.5"/></svg></span><span class="stat-trend" id="d-turnos-trend"></span></div>
       <div class="stat-n" id="d-turnos">0</div><div class="stat-l">Turnos del mes</div>
     </div>
-    <div class="stat stat--sage">
+    <div class="stat stat--sage oculto-secretaria">
       <div class="stat-top"><span class="stat-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></span><span class="stat-trend" id="d-ingresos-trend"></span></div>
       <div class="stat-n stat-n--money num" id="d-ingresos">$0</div><div class="stat-l">Ingresos cobrados</div>
     </div>
@@ -273,11 +273,11 @@
       <header class="panel-head"><h2><span class="panel-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><rect x="5" y="11" width="3.5" height="7" rx="1"/><rect x="10.25" y="5" width="3.5" height="13" rx="1"/><rect x="15.5" y="13.5" width="3.5" height="4.5" rx="1"/></svg></span>Turnos</h2><span>Últimos 6 meses</span></header>
       <div class="chart-bar-wrap" id="chart-turnos"></div>
     </section>
-    <section class="panel">
+    <section class="panel oculto-secretaria">
       <header class="panel-head"><h2><span class="panel-ico is-info" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8M14 7h7v7"/></svg></span>Ingresos</h2><span>Últimos 6 meses</span></header>
       <div class="chart-bar-wrap" id="chart-ingresos"></div>
     </section>
-    <section class="panel">
+    <section class="panel oculto-secretaria">
       <header class="panel-head"><h2><span class="panel-ico is-violet" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span>Tratamientos más frecuentes</h2></header>
       <div id="d-tratamientos"></div>
     </section>
@@ -319,7 +319,7 @@
     <div class="fg"><label for="tn-email">Email para recordatorios</label><input id="tn-email" type="email" autocomplete="email" placeholder="paciente@ejemplo.com"></div>
     <div class="fg"><label for="tn-nac">Fecha de nacimiento</label><input id="tn-nac" type="date" min="1900-01-01"></div>
     <div class="fg"><label for="tn-os">Obra Social</label><input id="tn-os" type="text" list="lista-obras-sociales" autocomplete="off" placeholder="Elegí de la lista o escribila"></div>
-    <div class="fg"><label for="tn-obs">Observaciones (alergias, medicación...)</label><textarea id="tn-obs" placeholder="Ej: Alergia a penicilina..."></textarea></div>
+    <div class="fg oculto-secretaria"><label for="tn-obs">Observaciones (alergias, medicación...)</label><textarea id="tn-obs" placeholder="Ej: Alergia a penicilina..."></textarea></div>
   </div>
   <div class="fg-row">
     <div class="fg"><label for="f-fecha">Fecha *</label><input id="f-fecha" type="date"></div>
@@ -355,7 +355,7 @@
     <div class="fg"><label for="np-nac">Fecha de nacimiento</label><input id="np-nac" type="date" min="1900-01-01"></div>
     <div class="fg"><label for="np-os">Obra Social</label><input id="np-os" type="text" list="lista-obras-sociales" autocomplete="off" placeholder="Elegí de la lista o escribila"></div>
   </div>
-  <div class="fg"><label for="np-obs">Observaciones (alergias, medicación...)</label><textarea id="np-obs" placeholder="Ej: Alergia a penicilina..."></textarea></div>
+  <div class="fg oculto-secretaria"><label for="np-obs">Observaciones (alergias, medicación...)</label><textarea id="np-obs" placeholder="Ej: Alergia a penicilina..."></textarea></div>
   <div class="form-hint">El DNI es opcional. Si lo cargás, debe tener entre 7 y 8 dígitos.</div>
   <button class="btn btn-green btn-full" id="btn-guardar-paciente" onclick="guardarPaciente()">Guardar paciente</button>
   <button class="btn btn-full" onclick="cerrarModal('m-paciente')">Cancelar</button>
@@ -378,12 +378,12 @@
   <div id="dp-obs-wrap"></div>
   <div class="modal-tabs" role="tablist" aria-label="Secciones de la ficha">
     <button class="modal-tab active" onclick="switchDetTab('datos')">Datos</button>
-    <button class="modal-tab" onclick="switchDetTab('odonto')">Odontograma</button>
-    <button class="modal-tab" onclick="switchDetTab('trats')">Tratamientos</button>
-    <button class="modal-tab" onclick="switchDetTab('archivos')">Archivos</button>
+    <button class="modal-tab oculto-secretaria" onclick="switchDetTab('odonto')">Odontograma</button>
+    <button class="modal-tab oculto-secretaria" onclick="switchDetTab('trats')">Tratamientos</button>
+    <button class="modal-tab oculto-secretaria" onclick="switchDetTab('archivos')">Archivos</button>
     <button class="modal-tab" onclick="switchDetTab('pagos')">Pagos</button>
     <button class="modal-tab" onclick="switchDetTab('turnos')">Turnos</button>
-    <button class="modal-tab" onclick="switchDetTab('historial')">Historial</button>
+    <button class="modal-tab oculto-secretaria" onclick="switchDetTab('historial')">Historial</button>
   </div>
   <div id="det-datos">
   </div>
@@ -574,8 +574,8 @@
   <div class="modal-title"><span class="modal-title-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span id="modal-config-title">Configuración del consultorio</span></div>
   <div class="sec" style="margin-top:0">Nombre de la doctora</div>
   <div class="fg"><input id="cfg-dra" type="text" placeholder="Ej: PERALTA PILAR" aria-label="Nombre de la doctora"></div>
-  <div class="sec">Matrícula profesional</div>
-  <div class="fg"><input id="cfg-matricula" type="text" placeholder="Ej: MP 12345" aria-label="Matrícula profesional" autocomplete="off"><small class="fg-help">Figura como autor en cada asiento de la historia clínica.</small></div>
+  <div class="sec oculto-secretaria">Matrícula profesional</div>
+  <div class="fg oculto-secretaria"><input id="cfg-matricula" type="text" placeholder="Ej: MP 12345" aria-label="Matrícula profesional" autocomplete="off"><small class="fg-help">Figura como autor en cada asiento de la historia clínica.</small></div>
   <div class="sec">Días de atención</div>
   <div class="horario-grid" id="cfg-dias"></div>
   <div class="sec">Horario de atención</div>
@@ -590,13 +590,28 @@
     <div class="fg"><input id="cfg-bloqueo-motivo" type="text" placeholder="Motivo (ej: Feriado)" aria-label="Motivo del bloqueo"></div>
   </div>
   <button class="btn btn-secondary" style="width:100%;min-height:42px;margin-bottom:8px" onclick="agregarBloqueo()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Bloquear día</button>
+  <div class="sec">Equipo de la clínica</div>
+  <p class="fg-help" style="margin:0 0 10px">Sumá a las odontólogas de tu clínica: cada una entra con su propio email y contraseña, y todas ven los mismos pacientes y la misma agenda. También sirve para usar un código de invitación que te hayan pasado.</p>
+  <button class="btn btn-secondary" id="btn-abrir-equipo" type="button" style="width:100%;min-height:42px;margin-bottom:8px" onclick="abrirEquipo()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M17 11a3 3 0 1 0 0-6M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35"/></svg>Equipo de la clínica</button>
+  <div id="cfg-copia-wrap">
   <div class="sec">Copia de seguridad</div>
   <p class="fg-help" style="margin:0 0 10px">Descargá un archivo con todos los datos de tu cuenta: pacientes, turnos, historia clínica, pagos y configuración. Guardalo en un lugar seguro (tiene datos de salud). Las radiografías y documentos adjuntos no van dentro del archivo: siguen guardados en la nube y se descargan desde la ficha de cada paciente.</p>
   <button class="btn btn-secondary" id="btn-copia-seguridad" type="button" style="width:100%;min-height:42px;margin-bottom:8px" onclick="descargarCopiaSeguridad()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Descargar copia de seguridad</button>
+  </div>
   <div class="sec">Pantalla de este dispositivo</div>
   <label class="check-consent"><input id="cfg-compacto" type="checkbox" onchange="toggleModoCompacto(this.checked)"><span><strong>Modo compacto</strong> para la recepción: muestra más turnos y pacientes por pantalla. Se aplica al instante y sólo en este dispositivo.</span></label>
   <button class="btn btn-green btn-full" id="btn-guardar-config" onclick="guardarConfig()">Guardar configuración</button>
   <button class="btn btn-full" onclick="cerrarModal('m-horarios')">Cancelar</button>
+  </div>
+</div></div>
+
+<!-- MODAL EQUIPO DE LA CLÍNICA (lo llena js/equipo.js) -->
+<div class="modal-bg" id="m-equipo"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-equipo-title" tabindex="-1">
+  <div class="modal-handle"></div>
+  <div class="modal-scroll">
+  <div class="modal-title"><span class="modal-title-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M17 11a3 3 0 1 0 0-6M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35"/></svg></span><span id="modal-equipo-title">Equipo de la clínica</span></div>
+  <div id="eq-contenido" aria-live="polite"></div>
+  <button class="btn btn-full" type="button" onclick="cerrarModal('m-equipo')">Cerrar</button>
   </div>
 </div></div>
 
@@ -641,6 +656,7 @@
 <script src="js/alertas.js"></script>
 <script src="js/exportaciones.js"></script>
 <script src="js/copiaSeguridad.js"></script>
+<script src="js/equipo.js"></script>
 <script src="js/historiaClinica.js"></script>
 <script src="js/archivos.js"></script>
 <script src="js/emails.js"></script>

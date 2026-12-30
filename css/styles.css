@@ -5513,3 +5513,26 @@ body.compacto .agenda-filters { margin-bottom: 12px; }
 .auth-ventas-botones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); width: 100%; }
 .auth-ventas-botones[hidden] { display: none; }
 .auth-ventas-btn { flex: 1 1 160px; min-height: 42px; text-decoration: none; }
+
+/* Equipo de la clínica */
+.eq-fila { display: flex; gap: var(--sp-2); align-items: stretch; margin-bottom: var(--sp-3); flex-wrap: wrap; }
+.eq-fila input, .eq-fila select { flex: 1 1 180px; min-width: 0; }
+.eq-fila .btn { flex: 0 0 auto; min-height: 42px; }
+.eq-lista { list-style: none; margin: 0 0 var(--sp-3); padding: 0; display: grid; gap: var(--sp-2); }
+.eq-item { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); }
+.eq-item.is-baja { opacity: .7; }
+.eq-info { flex: 1 1 160px; min-width: 0; }
+.eq-nombre { font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }
+.eq-email { font-size: var(--fs-xs); color: var(--text-tertiary); overflow-wrap: anywhere; }
+.eq-codigo { font-size: var(--fs-lg); font-weight: 700; letter-spacing: .08em; color: var(--text-primary); }
+.eq-acciones { display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
+.eq-rol-select { width: auto; min-height: 38px; padding-top: 6px; padding-bottom: 6px; }
+.eq-quitar { color: var(--danger-fg); }
+.eq-bajas { margin: 0 0 var(--sp-3); }
+.eq-bajas summary { cursor: pointer; color: var(--text-secondary); font-size: var(--fs-sm); margin-bottom: var(--sp-2); }
+.eq-clinica { margin: 0 0 var(--sp-3); font-weight: 600; }
+.aviso-baja-equipo { display: flex; gap: var(--sp-3); align-items: flex-start; margin: 0 0 var(--sp-4); padding: 14px 16px; border-radius: 12px; background: var(--danger-bg); color: var(--danger-fg); }
+.aviso-baja-equipo .ico { flex: none; margin-top: 2px; }
+
+/* Perfil secretaria: sin partes clínicas ni ingresos (la base también lo bloquea) */
+.rol-secretaria .oculto-secretaria { display: none !important; }

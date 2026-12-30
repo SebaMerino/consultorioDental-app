@@ -537,6 +537,9 @@ function ultimaVisita(p) {
     const f = String(t.fecha || '').slice(0, 10);
     if (/^\d{4}-\d{2}-\d{2}$/.test(f) && f <= hoyS && f > ultima && !t.anulado) ultima = f;
   });
+  // Perfil secretaria: no ve los tratamientos, sólo la fecha de la última atención.
+  const atencion = String(p.ultimaAtencion || '').slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(atencion) && atencion <= hoyS && atencion > ultima) ultima = atencion;
   return ultima;
 }
 

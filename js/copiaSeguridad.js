@@ -43,6 +43,9 @@ function descargarArchivoJSON(nombre, objeto) {
 async function descargarCopiaSeguridad() {
   const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
   if (!user) return mostrarError('Iniciá sesión para descargar la copia de seguridad.');
+  if (typeof esAdminEquipo === 'function' && !esAdminEquipo()) {
+    return mostrarError('Sólo la administradora de la clínica puede descargar la copia de seguridad.');
+  }
   if (!confirm('Se descargará un archivo con TODOS los datos de tu consultorio, incluida la historia clínica de los pacientes. Guardalo en un lugar seguro y no lo compartas. ¿Continuar?')) return;
 
   // El botón tiene un ícono: sólo se deshabilita, sin cambiarle el texto.
@@ -84,7 +87,12 @@ async function descargarCopiaSeguridad() {
       pacientes: pac.filas,
       turnos: tur.filas,
       historia_clinica: hc.filas,
-      auditoria_cambios: aud.filas
+      auditoria_cambios: aud.filas,
+      // Equipo de la clínica (si se aplicó migracion_equipo.sql)
+      clinica: typeof equipoDisponible !== 'undefined' && equipoDisponible ? {
+        consultorio: consultorioActual,
+        miembros: miembrosEquipo.map(m => ({ nombre: m.nombre, email: m.email, rol: m.rol, activo: m.activo, desde: m.created_at }))
+      } : null
     };
 
     descargarArchivoJSON('copia-consultorio-' + fechaStr(new Date()) + '.json', copia);

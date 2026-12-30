@@ -23,11 +23,15 @@ const AppState = (() => {
     async agregarPaciente(nuevo) {
       const fila = mapPacienteHaciaDB(nuevo, false);
       delete fila.user_id;
-      const { data, error } = await supabaseClient
-        .from('pacientes')
-        .insert(fila)
-        .select()
-        .single();
+      // El perfil secretaria crea pacientes por la función de mostrador
+      // (sólo datos de contacto y pagos, ver migracion_secretaria.sql).
+      const { data, error } = (typeof esSecretariaActual === 'function' && esSecretariaActual())
+        ? await supabaseClient.rpc('guardar_paciente_recepcion', { p_id: null, p_datos: fila })
+        : await supabaseClient
+          .from('pacientes')
+          .insert(fila)
+          .select()
+          .single();
 
       if (error) {
         console.error('Error creando paciente:', error.message);

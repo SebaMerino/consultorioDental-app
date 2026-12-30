@@ -41,13 +41,43 @@ function mapPacienteDesdeDB(row) {
     tratamientos: row.tratamientos || [],
     pagos: row.pagos || [],
     odontograma: row.odontograma || {},
-    aceptaPromos: !!row.acepta_promos
+    aceptaPromos: !!row.acepta_promos,
+    // Sólo en la versión de mostrador (perfil secretaria, ver
+    // migracion_secretaria.sql): no trae obs, tratamientos ni odontograma.
+    tieneObservaciones: !!row.tiene_observaciones || !!row.obs,
+    ultimaAtencion: row.ultima_atencion || ''
+  };
+}
+
+// true si la persona conectada tiene perfil secretaria (equipo.js).
+function esSecretariaActual() {
+  return typeof esSecretariaEquipo === 'function' && esSecretariaEquipo();
+}
+
+// Campos que la secretaria puede guardar (los mismos que acepta
+// guardar_paciente_recepcion en la base).
+function mapPacienteRecepcion(p) {
+  return {
+    nombre: p.nombre,
+    dni: p.dni || null,
+    tel: p.tel,
+    email: p.email || null,
+    nac: p.nac || null,
+    obra_social: p.obraSocial || null,
+    ausencias: p.ausencias || 0,
+    pagos: p.pagos || [],
+    acepta_promos: !!p.aceptaPromos
   };
 }
 
 // incluirId=false cuando todavía no existe en la base (insert nuevo,
 // que Supabase le asigne el id).
 function mapPacienteHaciaDB(p, incluirId = true) {
+  if (esSecretariaActual()) {
+    const recepcion = mapPacienteRecepcion(p);
+    if (incluirId) recepcion.id = p.id;
+    return recepcion;
+  }
   const fila = {
     user_id: userIdActual(),
     nombre: p.nombre,
@@ -205,6 +235,9 @@ function limpiarDatosEnMemoria() {
   extrasDisponibles = false;
   duracionDisponible = false;
   if (typeof liberarArchivosEnMemoria === 'function') liberarArchivosEnMemoria();
+  if (typeof limpiarEquipoEnMemoria === 'function') limpiarEquipoEnMemoria();
+  const avisoBaja = document.getElementById('aviso-baja-equipo');
+  if (avisoBaja) avisoBaja.remove();
   ultimoGuardado.pacientes.clear();
   ultimoGuardado.turnos.clear();
   ultimoGuardado.config = null;
@@ -260,11 +293,27 @@ async function detectarDuracion(filas) {
 }
 
 async function cargarDatosDesdeSupabase() {
+  // Equipo de la clínica (migracion_equipo.sql) primero: el perfil
+  // decide qué se puede leer. Sin la migración no cambia nada.
+  if (typeof cargarEquipo === 'function') {
+    try {
+      await cargarEquipo();
+    } catch (e) {
+      console.warn('No se pudo cargar el equipo:', e);
+    }
+  }
+  const secretaria = esSecretariaActual();
+
   const [pacRes, turRes, cfgRes, hcRes] = await Promise.all([
-    supabaseClient.from('pacientes').select('*').order('id', { ascending: true }),
+    // La secretaria sólo recibe la versión de mostrador (sin datos clínicos).
+    secretaria
+      ? supabaseClient.rpc('pacientes_recepcion')
+      : supabaseClient.from('pacientes').select('*').order('id', { ascending: true }),
     supabaseClient.from('turnos').select('*').order('id', { ascending: true }),
     supabaseClient.from('config').select('*').maybeSingle(),
-    supabaseClient.from('historia_clinica').select('*').order('id', { ascending: true })
+    secretaria
+      ? Promise.resolve({ data: null, error: { message: 'perfil secretaria' } })
+      : supabaseClient.from('historia_clinica').select('*').order('id', { ascending: true })
   ]);
 
   if (pacRes.error) console.error('Error cargando pacientes:', pacRes.error.message);
@@ -278,9 +327,9 @@ async function cargarDatosDesdeSupabase() {
   if (cfgRes.data) config = mapConfigDesdeDB(cfgRes.data);
 
   if (hcRes.error) {
-    // Lo más común: la migración todavía no se aplicó. No es un error
-    // para el usuario; la app funciona como antes.
-    console.warn('Historia clínica inalterable no disponible:', hcRes.error.message);
+    // Lo más común: la migración todavía no se aplicó (o el perfil es
+    // secretaria). No es un error para el usuario.
+    if (!secretaria) console.warn('Historia clínica inalterable no disponible:', hcRes.error.message);
     hcDisponible = false;
     historiaClinica = [];
   } else {
@@ -289,6 +338,7 @@ async function cargarDatosDesdeSupabase() {
   }
   pacientes.forEach(p => aplicarHistoriaClinica(p));
   marcarTodoGuardado();
+  if (typeof aplicarPermisosEquipo === 'function') aplicarPermisosEquipo();
 
   const huboError = pacRes.error || turRes.error || cfgRes.error;
   if (huboError && typeof mostrarError === 'function') {
@@ -341,7 +391,9 @@ async function guardarEstadoActual() {
     const firma = JSON.stringify(completa);
     if (ultimoGuardado.pacientes.get(p.id) === firma) return;
     const { id, ...fila } = completa;
-    tareas.push(supabaseClient.from('pacientes').update(fila).eq('id', id));
+    tareas.push(esSecretariaActual()
+      ? supabaseClient.rpc('guardar_paciente_recepcion', { p_id: id, p_datos: fila })
+      : supabaseClient.from('pacientes').update(fila).eq('id', id));
     alConfirmar.push(() => ultimoGuardado.pacientes.set(id, firma));
   });
 
