@@ -34,6 +34,7 @@ Ejecutá una vez, en el SQL Editor del proyecto Supabase y en este orden:
 3. `supabase/migracion_historia_clinica.sql`: activa la historia clínica inalterable (ver abajo) y agrega la matrícula del profesional.
 4. `supabase/migracion_archivos_y_emails.sql`: crea el bucket privado `adjuntos` para radiografías y fotos, el consentimiento de promociones de cada paciente y las plantillas de email.
 5. `supabase/migracion_duracion_turnos.sql`: agrega la duración de cada turno (los existentes quedan en 30 minutos).
+6. `supabase/migracion_equipo.sql`: equipo de la clínica (varias personas por consultorio, con perfil de administradora u odontóloga). Cada cuenta existente pasa a ser una clínica con una sola administradora. Sin esta migración la app funciona como antes.
 
 Mientras la migración 3 no esté aplicada, la app sigue guardando los tratamientos como antes.
 

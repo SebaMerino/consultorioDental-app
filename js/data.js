@@ -205,6 +205,9 @@ function limpiarDatosEnMemoria() {
   extrasDisponibles = false;
   duracionDisponible = false;
   if (typeof liberarArchivosEnMemoria === 'function') liberarArchivosEnMemoria();
+  if (typeof limpiarEquipoEnMemoria === 'function') limpiarEquipoEnMemoria();
+  const avisoBaja = document.getElementById('aviso-baja-equipo');
+  if (avisoBaja) avisoBaja.remove();
   ultimoGuardado.pacientes.clear();
   ultimoGuardado.turnos.clear();
   ultimoGuardado.config = null;
@@ -289,6 +292,17 @@ async function cargarDatosDesdeSupabase() {
   }
   pacientes.forEach(p => aplicarHistoriaClinica(p));
   marcarTodoGuardado();
+
+  // Equipo de la clínica (migracion_equipo.sql). Sin la migración no
+  // cambia nada.
+  if (typeof cargarEquipo === 'function') {
+    try {
+      await cargarEquipo();
+    } catch (e) {
+      console.warn('No se pudo cargar el equipo:', e);
+    }
+    if (typeof aplicarPermisosEquipo === 'function') aplicarPermisosEquipo();
+  }
 
   const huboError = pacRes.error || turRes.error || cfgRes.error;
   if (huboError && typeof mostrarError === 'function') {
